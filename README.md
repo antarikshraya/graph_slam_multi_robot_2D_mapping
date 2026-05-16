@@ -306,6 +306,8 @@ The .csv files with the global coordinates of the Aruco tags can be found here:
 src/ipb_ros2_sim/world/office_world/models/aruco_marker_grid/textures/aruco_marker_corners_world.csv
 src/ipb_ros2_sim/world/agri_world/models/aruco_marker_grid/textures/aruco_marker_corners_world.csv
 
+The Aruco markers are generated from the Aruco dictionary `DICT_6X6_1000`, which is one of the predefined libraries (for OpenCV an overview of the available libraries can be found [here](https://docs.opencv.org/3.4/d9/d6a/group__aruco.html#gac84398a9ed9dd01306592dd616c2c975)).
+
 
 ## Issues
 If you encounter any issues you cannot solve by yourself and with a bit of googling, please open an issue at: [https://gitlab.igg.uni-bonn.de/students/moro-master-projects-2026-ipb/ros2_masterproject/-/issues](https://gitlab.igg.uni-bonn.de/students/moro-master-projects-2026-ipb/ros2_masterproject/-/issues)

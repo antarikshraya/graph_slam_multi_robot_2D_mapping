@@ -25,12 +25,18 @@ public:
         // config.limits.max_linear_x  = 1.0;   // m/s
         // config.limits.max_angular_z = 1.5;   // rad/s
 
-        joy_ = std::make_shared<navigator::Utils::Wetnjoy>(
-            shared_from_this());
+        // Delay helper construction until the node is owned by a shared_ptr.
+        // joy_ = std::make_shared<navigator::Utils::Wetnjoy>(
+        //     shared_from_this());
 
         // joy_->registerButtonPressCallback(Button::START,
         //                                   [this]()
         //                                   { RCLCPP_WARN(get_logger(), "E-STOP triggered!"); });
+    }
+
+    void init()
+    {
+        joy_ = std::make_shared<navigator::Utils::Wetnjoy>(shared_from_this());
     }
 
 private:
@@ -40,7 +46,9 @@ private:
 int main(int argc, char **argv)
 {
     rclcpp::init(argc, argv);
-    rclcpp::spin(std::make_shared<JoyTeleopNode>());
+    auto node = std::make_shared<JoyTeleopNode>();
+    node->init();
+    rclcpp::spin(node);
     rclcpp::shutdown();
     return 0;
 }

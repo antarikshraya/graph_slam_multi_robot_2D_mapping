@@ -10,6 +10,13 @@ find_package(ament_cmake REQUIRED)
 # uncomment the following section in order to fill in
 # further dependencies manually.
 # find_package(<dependency> REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(sensor_msgs REQUIRED)
+
+add_executable(icp_scan_matcher_node nodes/icp_scan_matcher_node.cpp)
+ament_target_dependencies(icp_scan_matcher_node rclcpp sensor_msgs)
+
+install(TARGETS icp_scan_matcher_node DESTINATION lib/${PROJECT_NAME})
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)

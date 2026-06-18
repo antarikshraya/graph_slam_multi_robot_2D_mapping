@@ -38,3 +38,7 @@ export NVM_DIR="$HOME/.nvm"
 
 
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
+
+# some basic aliases
+alias set_sour='cd ~/ros_ws/ && source /opt/ros/jazzy/setup.zsh && source install/local_setup.zsh && export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST && export ROS_DOMAIN_ID=42'
+alias zenoh='cd ~/ros_ws/ && export RMW_IMPLEMENTATION=rmw_zenoh_cpp && source /opt/ros/jazzy/setup.zsh && ros2 run rmw_zenoh_cpp rmw_zenohd'

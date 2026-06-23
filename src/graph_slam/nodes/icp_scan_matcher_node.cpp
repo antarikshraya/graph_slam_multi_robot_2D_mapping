@@ -7,17 +7,7 @@
 #include "sensor_msgs/msg/laser_scan.hpp"
 
 // Replace with your actual ICP library header / types.
-// #include "graph_slam/icp.hpp"
-
-struct Point2D {
-  double x{0.0};
-  double y{0.0};
-};
-struct Transform2D {
-  double x{0.0};
-  double y{0.0};
-  double theta{0.0};
-};
+#include "graph_slam/icp.hpp"
 
 class IcpScanMatcherNode : public rclcpp::Node
 {
@@ -41,9 +31,9 @@ private:
     void scanCallback(const sensor_msgs::msg::LaserScan::SharedPtr msg)
     {
         // Convert the scan into Cartesian points for ICP. We have to create a function in ICP library to do this.
-        std::vector<Point2D> cloud = toPointCloud(*msg);
+        std::shared_ptr<std::vector<graph_slam::icp::Point2D>> cloud = toPointCloud(*msg);
 
-        if (cloud.empty())
+        if (cloud->empty())
         {
             RCLCPP_WARN(this->get_logger(), "Empty scan after filtering, skipping.");
             return;
@@ -52,10 +42,11 @@ private:
         if (!initialized_)
         {
             // One-time init with the first scan (sets the reference/source cloud).
-            // icp_.init(cloud);
+
+            icp_.init(cloud);
             initialized_ = true;
             RCLCPP_INFO(this->get_logger(),
-                        "ICP initialized with first scan (%zu points).", cloud.size());
+                        "ICP initialized with first scan (%zu points).", cloud->size());
             return;
         }
 
@@ -65,14 +56,16 @@ private:
         // RCLCPP_INFO(this->get_logger(),
         //             "Registered scan: x=%.3f y=%.3f theta=%.3f",
         //             transform.x, transform.y, transform.theta);
+        RCLCPP_INFO(this->get_logger(),
+                    "ICP received scan (%zu points).", cloud->size());
 
         // TODO: turn `transform` into an edge constraint for your pose graph.
     }
 
     // Convert ranges + angles to 2D points, dropping NaN/inf/out-of-range returns.
-    std::vector<Point2D> toPointCloud(const sensor_msgs::msg::LaserScan &scan)
+    std::shared_ptr<std::vector<graph_slam::icp::Point2D>> toPointCloud(const sensor_msgs::msg::LaserScan &scan)
     {
-        std::vector<Point2D> points;
+        std::shared_ptr<std::vector<graph_slam::icp::Point2D>> points = std::make_shared<std::vector<graph_slam::icp::Point2D>>();
         // points.reserve(scan.ranges.size());
 
         for (size_t i = 0; i < scan.ranges.size(); ++i)
@@ -84,13 +77,13 @@ private:
                 continue;
             }
             const float angle = scan.angle_min + static_cast<float>(i) * scan.angle_increment;
-            points.push_back({r * std::cos(angle), r * std::sin(angle)});
+            points->push_back({r * std::cos(angle), r * std::sin(angle)});
         }
         return points;
     }
 
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
-    // icp::Icp icp_;
+    graph_slam::icp::Icp icp_;
     bool initialized_;
 };
 

@@ -29,7 +29,7 @@ namespace graph_slam::icp {
 
             // Generates correspondences based on nearest neighbour criterion to provide indices of
             // matched points
-            std::vector<int> find_correspondences();
+            std::vector<int> find_correspondences(const std::shared_ptr<std::vector<Eigen::Vector2d>> scan);
             
             // Computes Rotation and Translation to transform and align Scan with current Cloud
             void estimate_transform();

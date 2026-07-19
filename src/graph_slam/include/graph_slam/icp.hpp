@@ -9,6 +9,19 @@
 
 namespace graph_slam::icp {
 
+    /* ICP Result which provides estimated Rigid Transform, current Error, and number of iterations
+    run */
+    struct ICPResult {
+        // Estimated Rotation
+        Eigen::Matrix2d R = Eigen::Matrix2d::Identity();
+        // Estimated Translation
+        Eigen::Vector2d t = Eigen::Vector2d::Zero();  
+        // Current Error (instantiated as infinity)
+        double error = std::numeric_limits<double>::max();
+        // Iterations run   
+        int iterations = 0;     
+    };
+
     /* ICP class which provides modular scan alignment. Just Initialise with constructor and call
     register scan whenever a new scan is available. The class handles data association, outlier
     removal, transform estimation, and map update. */
@@ -18,24 +31,43 @@ namespace graph_slam::icp {
 
             std::vector<Eigen::Vector2d> cloud;                         // internal point cloud
 
-            std::shared_ptr<std::vector<Eigen::Vector2d>> prev_scan;    // previous scan
+            std::vector<Eigen::Vector2d> prev_scan;                     // previous scan
 
             int max_iterations = 50;                                    // maximum iterations for scan alignment
+
+            std::vector<int> correspondences;                           // index correspondences
+
+            ICPResult _result;                                          // stores result of each iteration of ICP
+
+            double _error_threshold;                                    // keeps scan matching until error shrinks below threshold 
 
             /* Private Methods */
 
             // Pre-processes scan to filter outliers
             void remove_outliers();
 
-            // Generates correspondences based on nearest neighbour criterion to provide indices of
-            // matched points
-            std::vector<int> find_correspondences(const std::shared_ptr<std::vector<Eigen::Vector2d>> scan);
+            /*
+            Generates correspondences based on nearest neighbour criterion to provide indices of
+            matched points
+            */
+            std::vector<int> determine_correspondences(const std::vector<Eigen::Vector2d> &scan);
             
-            // Computes Rotation and Translation to transform and align Scan with current Cloud
-            void estimate_transform();
+            /*
+            Estimates rotation and translation to transform and align scan with current cloud.
+
+            @params:
+                scan: current scan
+            */
+            void estimate_transform(const std::vector<Eigen::Vector2d> &scan);
             
-            // Updates local Cloud to incorporate Transformed Scan
-            void update_map();
+            // transforms passed scan to update local cloud
+            void transform_scan(const std::vector<Eigen::Vector2d>& scan);
+
+            /*
+            Computes the centroid of a point cloud
+            */
+            Eigen::Vector2d compute_centroid(const std::vector<Eigen::Vector2d> &cloud);
+
             
         public:
             /* Constructors and Destructors */
@@ -52,42 +84,8 @@ namespace graph_slam::icp {
             ~ICP() = default;
 
             /* Public Methods */
-            ICPResult register_scan(const std::shared_ptr<std::vector<Eigen::Vector2d>> scan);
-    };
 
-    /* ICP Result which provides estimated Rigid Transform, current Error, and number of iterations
-    run */
-    struct ICPResult {
-        Eigen::Matrix2d R;  // Estimated Rotation
-        Eigen::Vector2d t;  // Estimated Translation
-        double error;       // Current Error
-        int iterations;     // Iterations run
+            // Receives a new scan, estimates transformation, incorporates into existing cloud
+            ICPResult register_scan(const std::vector<Eigen::Vector2d> &scan);
     };
-
 };
-
-// namespace graph_slam::icp
-// {
-//     struct Point2D
-//     {
-//         double x{0.0};
-//         double y{0.0};
-//     };
-//     struct Transform2D
-//     {
-//         double x{0.0};
-//         double y{0.0};
-//         double theta{0.0};
-//     };
-
-//     class Icp
-//     {
-//     public:
-//         explicit Icp();
-//         void init(std::shared_ptr<std::vector<Point2D>> first_cloud);
-
-//     private:
-//         std::shared_ptr<std::vector<Point2D>> prev_cloud_;
-//         // rclcpp::Logger logger_;
-//     };
-// }

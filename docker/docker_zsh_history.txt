@@ -1,0 +1,351 @@
+: 1781533588:0;source /opt/ros/jazzy/setup.zsh
+: 1781533595:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781533621:0;source /opt/ros/jazzy/setup.zsh
+: 1781533660:0;source install/local_setup.zsh
+: 1781533666:0;export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST\
+export ROS_DOMAIN_ID=42
+: 1781533676:0;sudo apt install ros-jazzy-rmw-zenoh-cpp
+: 1781533683:0;export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+: 1781533693:0;source /opt/ros/jazzy/setup.bash\
+ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1781533711:0;ls
+: 1781533714:0;ls -a
+: 1781533716:0;cd ..
+: 1781533717:0;ls
+: 1781533719:0;ls -a
+: 1781533750:0;sudo nano .bashrc
+: 1781533754:0;sudo vim .bashrc
+: 1781534069:0;source .bashrc
+: 1781534088:0;sudo vim .bashrc
+: 1781534147:0;source .bashrc
+: 1781534156:0;sudo vim .bashrc
+: 1781534207:0;cd ..
+: 1781534221:0;sudo vim .zshrc
+: 1781534267:0;source .zshrc
+: 1781534271:0;sudo vim .zshrc
+: 1781534317:0;source .zshrc
+: 1781534325:0;zeno
+: 1781534329:0;zenoh
+: 1781534337:0;sudo vim .zshrc
+: 1781534352:0;source .zshrc
+: 1781534356:0;zenoh
+: 1781534371:0;sudo vim .zshrc
+: 1781534389:0;cd ..
+: 1781534391:0;sudo vim .zshrc
+: 1781534423:0;setsour
+: 1781534429:0;set_sour
+: 1781534432:0;zenoh
+: 1781534453:0;source /opt/ros/jazzy/setup.bash
+: 1781534786:0;cd ..
+: 1781534789:0;ls -a
+: 1781534943:0;set_sour
+: 1781534948:0;zenoh
+: 1781534958:0;cd ..
+: 1781534964:0;sudo vim .zshrc
+: 1781535006:0;source .zshrc
+: 1781535065:0;set_sour
+: 1781535068:0;zenoh
+: 1781535089:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1781535109:0;set_sour
+: 1781535118:0;ros2 topic list
+: 1781537139:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781537414:0;set_sour
+: 1781537425:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1781537466:0;ros2 run graph_slam icp_scan_matcher_node
+: 1781537587:0;set_sour
+: 1781537599:0;ros2 topic list
+: 1781537620:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args \\
+  -p stamped:=true \\
+  -r cmd_vel:=/TT_robot0/cmd_vel
+: 1781537983:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args \\
+  -p stamped:=true \\
+  -r cmd_vel:=/TT_robot0/cmd_vel/
+: 1781537989:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \
+  --ros-args \\
+  -p stamped:=true \\
+  -r cmd_vel:=/TT_robot0/cmd_vel
+: 1781538069:0;ros2 run teleop_twist_joy teleop_node 
+: 1781538191:0;https://claude.ai/chat/26958520-ba74-4f32-a69f-a96280e56de2
+: 1781538199:0;ls /dev/input/js*
+: 1781538735:0;exit
+: 1781538739:0;ls /dev/input/exit
+: 1781538741:0;exit
+: 1781538824:0;sudo chmod 666 /dev/input/js0
+: 1781538834:0;exit
+: 1781538908:0;set_sour
+: 1781538911:0;zenoh
+: 1781538924:0;set_sour
+: 1781539018:0;ros2 run teleop_twist_joy teleop_node --ros-args \\
+  -r cmd_vel:=/TT_robot0/cmd_vel \\
+  --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps4.config.yaml
+: 1781539037:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781539044:0;ros2 run teleop_twist_joy teleop_node --ros-args \\
+  -r cmd_vel:=/TT_robot0/cmd_vel \\
+  --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps4.config.yaml
+: 1781539075:0;ros2 run teleop_twist_joy teleop_node --ros-args \\
+  -r cmd_vel:=/TT_robot0/cmd_vel \\
+  --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps3.config.yml
+: 1781539127:0;ros2 run teleop_twist_joy teleop_node --ros-args \\
+  -r cmd_vel:=/TT_robot0/cmd_vel \\
+  --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps3.config.yaml
+: 1781539144:0;set_sour
+: 1781539195:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1781539404:0;ros2 topic list
+: 1781539411:0;ros2 run teleop_twist_joy teleop_node --ros-args \\
+  -r cmd_vel:=/TT_robot0/cmd_vel \\
+  --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps3.config.yaml
+: 1781539470:0;ros2 topic list
+: 1781539476:0;set_sour
+: 1781539478:0;ros2 topic list
+: 1781539486:0;ros2 topic echo /joy
+: 1781776154:0;ls
+: 1781776306:0;set_sour
+: 1781776322:0;zenoh
+: 1781776346:0;set_sour
+: 1781881816:0;zenoh
+: 1781881882:0;exit
+: 1781881887:0;ps
+: 1781881892:0;top
+: 1781881902:0;set_sour
+: 1781881904:0;zenoh
+: 1781881942:0;set_sour
+: 1781881988:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781882108:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781882119:0;ros2 topic list
+: 1781882154:0;ros2 topic echo /TT_robot0/joy
+: 1781882227:0;cat /dev/input/js0
+: 1781882232:0;cat /dev/input/js1
+: 1781882237:0;cat /dev/input/js2
+: 1781882657:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781882664:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781882670:0;ros2 topic echo /TT_robot0/joy
+: 1781882706:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781882710:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781882714:0;ros2 topic echo /TT_robot0/joy
+: 1781882728:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781882730:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781882735:0;ros2 topic echo /TT_robot0/joy
+: 1781882832:0;ros2 run joy joy_node
+: 1781882847:0;ros2 topic list
+: 1781882856:0;ros2 topic ecgo /joy
+: 1781882866:0;ros2 topic echo /joy
+: 1781882901:0;ros2 run joy joy_node --params device_id:=0
+: 1781882907:0;ros2 topic echo /joy
+: 1781882992:0;ros2 run joy joy_node --params device_id:=0
+: 1781883020:0;ros2 run joy joy_node --params device_id:=1
+: 1781883668:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781883676:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781883683:0;ros2 topic list
+: 1781883692:0;ros2 topic echo /joy0
+: 1781883723:0;ros2 run teleop_twist_joy teleop_node --ros-args \\\
+  -r cmd_vel:=/TT_robot0/cmd_vel \\\
+  --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps3.config.yaml
+: 1781883749:0;ros2 run teleop_twist_joy teleop_node --ros-args -r cmd_vel:=/TT_robot0/cmd_vel --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps3.config.yaml
+: 1781883757:0;ros2 topic echo /joy
+: 1781883769:0;ros2 topic list
+: 1781883778:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1781883954:0;ros2 run joy joy_enumerate_devices
+: 1781883960:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1781883966:0;ros2 run teleop_twist_joy teleop_node --ros-args -r cmd_vel:=/TT_robot0/cmd_vel --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps3.config.yaml
+: 1781883969:0;ros2 run joy joy_enumerate_devices
+: 1781884148:0;exit
+: 1781884200:0;ros2 run joy joy_enumerate_devices
+: 1781884211:0;ros2 run teleop_twist_joy teleop_node --ros-args -r cmd_vel:=/TT_robot0/cmd_vel --params-file /opt/ros/$ROS_DISTRO/share/teleop_twist_joy/config/ps3.config.yaml
+: 1781884228:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1781884320:0;ls /run/udev/data/ | head
+: 1781907427:0;mount | grep /run
+: 1781907448:0;findmnt /run/udev
+: 1781907533:0;ls /run/udev/data/ 2>/dev/null | wc -l
+: 1781907591:0;exit
+: 1781907636:0;mkdir -p /run/udev
+: 1781907642:0;sudo mkdir -p /run/udev
+: 1781907649:0;https://claude.ai/chat/4aee80c1-7484-4c89-bb10-aa1cd6bcf812
+: 1781907654:0;mount --bind /host_udev /run/udev
+: 1781907664:0;sudo mount --bind /host_udev /run/udev
+: 1781907710:0;exit
+: 1781907736:0;sudo mount --bind /host_udev /run/udev
+: 1781907787:0;ls -la /run/udev
+: 1781907802:0;mount | grep udev
+: 1781907815:0;stat /run/udev
+: 1781907989:0;ls -la /host_udev
+: 1781908004:0;mount | grep -E 'udev|host_udev'\
+cat /proc/mounts | grep -E 'udev|host_udev'
+: 1781908026:0;docker inspect ros2_joy_container | grep -A 20 '"Mounts"'
+: 1781908127:0;exit
+: 1781908150:0;ls /host_udev/data | wc -l
+: 1781908156:0;sudo ls /host_udev/data | wc -l
+: 1781908177:0;exit
+: 1781908222:0;ls /host_udev/data | wc -l
+: 1781908252:0;whoami
+: 1781908271:0;exit
+: 1781908445:0;whoami
+: 1781908459:0;ls /run/udev/data | wc -l
+: 1781908482:0;ls /host_udev/data | wc -l
+: 1781908490:0;sudo ls /host_udev/data | wc -l
+: 1781908505:0;exit
+: 1781911356:0;cat /dev/input/js0
+: 1781911371:0;ls -l /dev/input/event*
+: 1781911407:0;touch /.flatpak-info
+: 1781911412:0;ros2 run joy joy_enumerate_devices
+: 1781911437:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781911478:0;set_sour
+: 1781911489:0;ros2 topic list
+: 1781911499:0;zenoh
+: 1781911522:0;set_sour
+: 1781911540:0;ros2 topic list
+: 1781911545:0;exit
+: 1781911635:0;ros2 run joy joy_enumerate_devices
+: 1781911642:0;touch /.flatpak-info
+: 1781911647:0;sudo touch /.flatpak-info
+: 1781911651:0;ros2 run joy joy_enumerate_devices
+: 1781911666:0;ls -l /dev/input/event*
+: 1781911936:0;exit
+: 1781911978:0;set_sour
+: 1781911989:0;zenoh
+: 1781912017:0;ros2 run joy joy_enumerate_devices
+: 1781912029:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781912046:0;set_sour
+: 1781912052:0;ros2 topic list
+: 1781912069:0;zenoh
+: 1781912077:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781912089:0;seet_sour
+: 1781912092:0;set_sour
+: 1781912098:0;ros2 topic list
+: 1781912103:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1781912143:0;ros2 topic echo /joy0
+: 1781912158:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1781912502:0;zenoh
+: 1781912509:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1781912518:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1781912525:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1781912543:0;ros2 topic echo /joy0
+: 1781912552:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1782037662:0;set_sour
+: 1782037667:0;zenoh
+: 1782037838:0;set_sour
+: 1782037845:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782037871:0;set_sour
+: 1782037956:0;ros2 topic list
+: 1782037967:0;ros2 param get /teleop_node_0 enable_button
+: 1782038017:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782038023:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782038032:0;ros2 param get /teleop_node_0 enable_button
+: 1782038044:0;ros2 param get /teleop_twist_joy_node enable_button
+: 1782038054:0;ros2 topic list
+: 1782038061:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1782038122:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782038127:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782038133:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1782038186:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782038189:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782038198:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1782038262:0;ros2 topic echo /TT_robot1/cmd_vel
+: 1782038292:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782038433:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782038440:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782038514:0;set_sour
+: 1782038532:0;ros2 param get /teleop_node_0 enable_button
+: 1782038546:0;ros2 param get /teleop_twist_joy_node_1 enable_button
+: 1782038552:0;ros2 param get /teleop_twist_joy_node_0 enable_button
+: 1782038682:0;ros2 topic echo /joy0
+: 1782038954:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782038961:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782038989:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782038991:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782039306:0;ros2 topic echo /joy0
+: 1782039520:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782039523:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782658155:0;zenoh
+: 1782659374:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782751639:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782751661:0;set_sour
+: 1782751693:0;ros2 topic list
+: 1782751709:0;set_sour
+: 1782751715:0;ros2 topic list
+: 1782751726:0;set_sour
+: 1782751737:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782751747:0;ros2 topic list
+: 1782751774:0;ros2 topic echo /TT_robot0/wheel_odom
+: 1782751973:0;ros2 topic info /TT_robot0/wheel_odom
+: 1782752409:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782753234:0;clear
+: 1782753236:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782754055:0;ls
+: 1782754060:0;rm -rf build
+: 1782754065:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782754338:0;set_sour
+: 1782754345:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782754384:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782754455:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782754488:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782755100:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782755209:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782755282:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782755293:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782823371:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782823511:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782823560:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782823571:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782823612:0;ros2 run navigator joy_teleop_node
+: 1782823675:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782858953:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782864479:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1782864482:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782867779:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782867824:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782867937:0;set_sour
+: 1782867954:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782867985:0;ros2 topic list
+: 1782868011:0;ros2 topic echo /TT_robot0/odom_gt
+: 1782868043:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782868101:0;ros2 topic echo /TT_robot0/odom_gt
+: 1782869395:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782869888:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782870023:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782913870:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782913998:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782914500:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782914901:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782915051:0;ros2 run tf2_ros static_transform_publisher --x 1.0 --y 1.0 --z 0.25 --yaw 0.0 --pitch 0.0 --roll -0.9 --frame-id odom --child-frame-id map\
+
+: 1782915061:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782915106:0;ros2 run graph_slam icp_scan_matcher_node
+: 1782915231:0;ros2 topic list
+: 1782915236:0;set_sour
+: 1782915239:0;ros2 topic list
+: 1782915278:0;ros2 topic echo /TT_robot0/graph_slam/estimated_path
+: 1782915948:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1782916014:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1782916036:0;ros2 run graph_slam icp_scan_matcher_node

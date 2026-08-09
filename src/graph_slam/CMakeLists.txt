@@ -6,7 +6,11 @@ project(graph_slam CXX)
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
 find_package(ros_gz_bridge REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(tf2_eigen REQUIRED)
 
 # 3rd party libs
 find_package(yaml-cpp REQUIRED)
@@ -20,12 +24,32 @@ target_include_directories(icp PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(icp PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp)
+target_link_libraries(icp PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp ${nav_msgs_TARGETS} ${rclcpp_TARGETS})
+# ament_target_dependencies(icp rclcpp)
+
+# Motion Model library
+add_library(motion_model STATIC src/motion_model.cpp)
+target_include_directories(motion_model PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(motion_model PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp ${nav_msgs_TARGETS} ${rclcpp_TARGETS})
+
+# Graph SLAM library
+add_library(graph_slam STATIC src/graph_slam.cpp)
+target_include_directories(graph_slam PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(graph_slam PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp ${nav_msgs_TARGETS} ${rclcpp_TARGETS})
 
 # nodes
 add_executable(icp_scan_matcher_node nodes/icp_scan_matcher_node.cpp)
 ament_target_dependencies(icp_scan_matcher_node rclcpp sensor_msgs ros_gz_bridge)
-target_link_libraries(icp_scan_matcher_node icp)
+target_link_libraries(icp_scan_matcher_node icp motion_model graph_slam ${tf2_ros_TARGETS}
+    ${tf2_eigen_TARGETS}
+    ${nav_msgs_TARGETS}
+    ${geometry_msgs_TARGETS})
 
 # Install targets
 install(TARGETS

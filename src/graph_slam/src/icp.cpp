@@ -129,13 +129,15 @@ ICP::ICP() {
 };
 
 ICP::ICP(
-    const std::shared_ptr<std::vector<Eigen::Vector2d>> cloud, const int max_iterations = 50) {
+    const std::shared_ptr<std::vector<Eigen::Vector2d>> cloud, const int max_iterations) {
     this->max_iterations = max_iterations;
     this->cloud = *cloud;
     this->prev_scan = *cloud;
 };
 
 ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d> &scan) {
+
+    Eigen::Matrix3d T_total = Eigen::Matrix3d::Identity();
     
     // while (e has decreased and e > threshold)
     while (this->_result.error > this->_error_threshold)
@@ -146,8 +148,18 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d> &scan) {
         // compute transformation params
         estimate_transform(scan);
 
+        Eigen::Matrix3d T_inc = Eigen::Matrix3d::Identity();
+        T_inc.block<2, 2>(0, 0) = this->_result.R;
+        T_inc.block<2, 1>(0, 2) = this->_result.t;
+
+        T_total = T_inc * T_total;
+
         // transform scan
         transform_scan(scan);
     }
+
+    this->_result.R = T_total.block<2, 2>(0, 0);
+    this->_result.t = T_total.block<2, 1>(0, 2);
     
+    return this->_result;
 };

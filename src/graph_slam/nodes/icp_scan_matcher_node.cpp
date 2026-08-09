@@ -153,7 +153,7 @@ private:
         {
             // One-time init with the first scan (sets the reference/source cloud).
 
-            icp_.init(current_cloud_);
+            icp_.emplace(std::make_shared<std::vector<Eigen::Vector2d>>(current_cloud_), 50);
             initialized_ = true;
             RCLCPP_INFO(this->get_logger(),
                         "ICP initialized with first scan (%zu points).", current_cloud_.size());
@@ -162,7 +162,6 @@ private:
         }
 
         // Register the current scan against the stored reference.
-        // const Transform2D transform = icp_.registerScan(cloud);
 
         // RCLCPP_INFO(this->get_logger(),
         //             "Registered scan: x=%.3f y=%.3f theta=%.3f",
@@ -205,24 +204,50 @@ private:
 
         // printIsometry3d(odometry, "Odometry");
 
-        
         // TODO: turn `transform` into an edge constraint for pose graph.
         graph_slam::motion_model::OdometryEdge odom_edge = mm_.update(odometry);
-        
-        rclcpp::Time now = this->get_clock()->now();
-        publishPose(odom_edge.node_pose, now);
-        
+
         if (odom_edge.is_new_node)
         {
+
+            if (!icp_ || !initialized_ || current_cloud_.empty())
+            {
+                RCLCPP_WARN(this->get_logger(), "ICP not ready, skipping new node.");
+                return;
+            }
+
+            graph_slam::icp::ICPResult result = icp_.value().register_scan(current_cloud_);
+            Eigen::Isometry3d icp_transformation = Eigen::Isometry3d::Identity();
+            icp_transformation.linear().block<2, 2>(0, 0) = result.R;
+            icp_transformation.translation() = Eigen::Vector3d(result.t.x(), result.t.y(), 0.0);
+
+            Eigen::Matrix<double, 6, 6> information_matrix_icp = Eigen::Matrix<double, 6, 6>::Identity();
+
+            double eps = 1e-6;
+            double trans_info = 1.0 / (result.error * result.error + eps);
+            double rot_info = trans_info; // you may tune this separately
+
+            information_matrix_icp(0, 0) = trans_info; // x
+            information_matrix_icp(1, 1) = trans_info; // y
+            information_matrix_icp(2, 2) = trans_info; // z (if planar, keep small)
+            information_matrix_icp(3, 3) = rot_info;   // roll
+            information_matrix_icp(4, 4) = rot_info;   // pitch
+            information_matrix_icp(5, 5) = rot_info;   // yaw
+
+            // rclcpp::Time now = this->get_clock()->now();
+            // publishPose(odom_edge.node_pose, now);
+
             uint32_t old_node_index = pg_.latestNodeIndex();
             uint32_t new_node_index = pg_.addNode(odom_edge.node_pose, current_cloud_);
             pg_.addEdge(old_node_index, new_node_index, odom_edge.relative_transform, odom_edge.information, graph_slam::PoseEdge::Type::Odometry);
-            printIsometry3d(odom_edge.node_pose, "Pose");
+            pg_.addEdge(old_node_index, new_node_index, icp_transformation, information_matrix_icp, graph_slam::PoseEdge::Type::ScanMatching);
+            printIsometry3d(icp_transformation, "ICP Edge Relative Transform");
+            printIsometry3d(odom_edge.node_pose, "Odometry Edge Relative Transform");
         }
     }
 
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
-    graph_slam::icp::Icp icp_;
+    std::optional<graph_slam::icp::ICP> icp_;
     bool initialized_;
 
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr wheel_odom_sub_;

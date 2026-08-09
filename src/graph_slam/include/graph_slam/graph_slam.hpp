@@ -33,6 +33,7 @@ namespace graph_slam
         enum class Type : uint8_t
         {
             Odometry,
+            ScanMatching,
             LoopClosure
         } type = Type::Odometry;
     };

@@ -12,13 +12,13 @@ namespace graph_slam::icp {
     /* ICP Result which provides estimated Rigid Transform, current Error, and number of iterations
     run */
     struct ICPResult {
-        // Estimated Rotation
+        // Estimated Rotation (instantiated as identity)
         Eigen::Matrix2d R = Eigen::Matrix2d::Identity();
-        // Estimated Translation
+        // Estimated Translation (instantiated as zero)
         Eigen::Vector2d t = Eigen::Vector2d::Zero();  
         // Current Error (instantiated as infinity)
         double error = std::numeric_limits<double>::max();
-        // Iterations run   
+        // Iterations run (instantiated as zero) 
         int iterations = 0;     
     };
 
@@ -43,49 +43,60 @@ namespace graph_slam::icp {
 
             /* Private Methods */
 
-            // Pre-processes scan to filter outliers
+            /**
+             * Pre-processes scan to filter outliers
+            **/
             void remove_outliers();
 
-            /*
-            Generates correspondences based on nearest neighbour criterion to provide indices of
-            matched points
-            */
+            /**
+            * Generates correspondences based on nearest neighbour criterion to provide indices of matched points
+            * @param scan current scan
+            **/
             std::vector<int> determine_correspondences(const std::vector<Eigen::Vector2d> &scan);
             
-            /*
-            Estimates rotation and translation to transform and align scan with current cloud.
-
-            @params:
-                scan: current scan
-            */
+           /**
+            * Estimates rotation and translation to transform and align scan with current cloud.
+            * @param scan current scan
+           **/
             void estimate_transform(const std::vector<Eigen::Vector2d> &scan);
             
-            // transforms passed scan to update local cloud
+            /**
+             * transforms passed scan to update local cloud
+             * @param scan current scan
+            **/
             void transform_scan(const std::vector<Eigen::Vector2d>& scan);
 
-            /*
-            Computes the centroid of a point cloud
-            */
+            /**
+            * Computes the centroid of a point cloud
+            * @param cloud point cloud
+            **/
             Eigen::Vector2d compute_centroid(const std::vector<Eigen::Vector2d> &cloud);
 
             
         public:
             /* Constructors and Destructors */
 
-            // Generates an empty cloud
+            /**
+             * Default Constructor
+             * Generates an empty cloud
+            **/
             explicit ICP();
 
-            // Saves provided cloud as local Cloud
+            /**
+             * Parametric Constructor saves provided cloud as local Cloud
+             * @param cloud point cloud
+             * @param max_iterations maximum iterations to run ICP
+            **/
             explicit ICP(
                 const std::shared_ptr<std::vector<Eigen::Vector2d>> cloud, const int max_iterations = 50
             );
 
-            // Default destructor
-            ~ICP() = default;
-
             /* Public Methods */
 
-            // Receives a new scan, estimates transformation, incorporates into existing cloud
+            /**
+             * Receives a new scan, estimates transformation, incorporates into existing cloud
+             * @param scan current scan
+            **/
             ICPResult register_scan(const std::vector<Eigen::Vector2d> &scan);
     };
 };

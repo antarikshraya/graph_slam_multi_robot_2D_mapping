@@ -1,6 +1,7 @@
 #include <iostream>
 #include <algorithm>
 #include <iterator>
+#include <numeric>
 
 #include "graph_slam/icp.hpp"
 
@@ -9,7 +10,6 @@ TODO abstract ICP class with abstracted CorrespondenceFinder and Loss classes
 TODO plane 2 plane ICP
 TODO outlier removal
 TODO robust kernel weighting
-TODO documentation
 */
 
 using namespace graph_slam::icp;
@@ -22,51 +22,59 @@ using namespace graph_slam::icp;
 //     //             "Initialized ICP with first scan");
 // }
 
+ICP::ICP(const std::shared_ptr<std::vector<Eigen::Vector2d>> cloud, const int max_iterations):
+    max_iterations{max_iterations}, reference_scan{*cloud}, current_scan{*cloud} {};
+
 void ICP::remove_outliers() {
     // TODO implement outlier removal
 };
 
-std::vector<int> ICP::determine_correspondences(const std::vector<Eigen::Vector2d> &scan) {
+void ICP::determine_correspondences() {
 
-    // reserves a vector the size of current scan
-    correspondences.reserve(scan.size());
+    const size_t num_pts = this->current_scan.size();
 
-    // check through all points in the new scan for correspondences
-    for (const Eigen::Vector2d& point: scan) {
-        // FIXME: use first instead of max of doubles
-        double min_dist_sq = std::numeric_limits<double>::max();
+    // clear and reserve a vector the size of current scan    
+    correspondences.clear();
+    correspondences.reserve(num_pts);
+
+    for (size_t query = 0; query < num_pts; query++)
+    {
         int idx = -1;
+        const Eigen::Vector2d point = this->current_scan[query] ;
+        double min_dist_sq = 0;
 
-        // check through all points in the previous scan
-        for (std::size_t i = 0; i < this->prev_scan.size(); i++) {
+        // check through all points in the reference scan
+        for (size_t match = 0; match < this->reference_scan.size(); match++)
+        {
             // squared norm is enough to indicate magnitude of distance without sqrt operation
             // small gainz are actually big gainz
-            double dist_sq = (point - this->prev_scan.at(i)).squaredNorm();
+            const double dist_sq = (point - this->reference_scan.at(match)).squaredNorm();
+            // initialise minimum distance as the distance of the first candidate
+            if (query == 0) {
+                min_dist_sq = dist_sq;
+            }
 
             // update min dist if better found
             if (dist_sq < min_dist_sq) {
                 min_dist_sq = dist_sq;
-                idx = static_cast<int>(i);
+                idx = static_cast<int>(match);
             }
         }
-
-        correspondences.push_back(idx);
+        correspondences.emplace_back(idx);
     }
-
-    return correspondences;
 };
 
-void ICP::estimate_transform(const std::vector<Eigen::Vector2d>& scan) {
+ICPResult ICP::estimate_transform() {
     // Centroids
 
-    Eigen::Vector2d y_centroid = compute_centroid(this->prev_scan);
-    Eigen::Vector2d x_centroid = compute_centroid(scan);
+    const Eigen::Vector2d y_centroid = compute_centroid(this->reference_scan);
+    const Eigen::Vector2d x_centroid = compute_centroid(this->current_scan);
 
     // Covariance
     Eigen::Matrix2d H = Eigen::Matrix2d::Zero();
-    for (size_t i = 0; i < scan.size(); ++i) {
-        const Eigen::Vector2d x = scan[i] - x_centroid;
-        const Eigen::Vector2d y = (this->prev_scan)[i] - y_centroid;
+    for (size_t i = 0; i < this->current_scan.size(); ++i) {
+        const Eigen::Vector2d x = this->reference_scan[i] - x_centroid;
+        const Eigen::Vector2d y = this->current_scan[correspondences[i]] - y_centroid;
 
         H += x * y.transpose();
     }
@@ -85,81 +93,72 @@ void ICP::estimate_transform(const std::vector<Eigen::Vector2d>& scan) {
     // Error update
     double error = 0.0;
 
-    for (size_t i = 0; i < scan.size(); ++i) {
-        Eigen::Vector2d transformed = R * scan[i] + t;
-        error += (transformed - (this->prev_scan)[i]).squaredNorm();
+    for (size_t i = 0; i < this->current_scan.size(); ++i) {
+        Eigen::Vector2d transformed = R * this->current_scan[i] + t;
+        error += (transformed - this->reference_scan[correspondences[i]]).squaredNorm();
     }
-    error = std::sqrt(error / scan.size());
+    error = std::sqrt(error / this->current_scan.size());
 
-    // new rotation
-    this->_result.R = R;
-    // new translation
-    this->_result.t = t;
-    // update error
-    this->_result.error = error;
-    // increment iterations
-    this->_result.iterations++;
+    const ICPResult incremental{R, t, error, this->_result.iterations + 1};
+    return incremental;
 };
 
-Eigen::Vector2d ICP::compute_centroid(const std::vector<Eigen::Vector2d>& cloud) {
-    Eigen::Vector2d sum = Eigen::Vector2d::Zero();
+Eigen::Vector2d ICP::compute_centroid(const std::vector<Eigen::Vector2d>& scan) {
+    const size_t size = scan.size();
 
-    const size_t size = cloud.size();
-
-    for (const Eigen::Vector2d& point: cloud) {
-        sum += point;
-    }
+    const Eigen::Vector2d sum = std::reduce(scan.cbegin(), scan.cend(), Eigen::Vector2d::Zero());
 
     const Eigen::Vector2d centroid = sum / size;
     
     return centroid;
 }
 
-void ICP::transform_scan(const std::vector<Eigen::Vector2d>& scan) {
-    this->prev_scan.clear();
-    this->prev_scan.reserve(scan.size());
+void ICP::transform_scan(const ICPResult& result) {
+    const Eigen::Matrix2d R = result.R;
+    const Eigen::Vector2d t = result.t;
 
-    for (const Eigen::Vector2d& point : scan) {
-        this->prev_scan.push_back(_result.R * point + _result.t);
-    }
+    std::transform(this->current_scan.begin(), this->current_scan.end(), this->current_scan.begin(),
+        [&R, &t](const Eigen::Vector2d& point){
+            return R * point + t;
+        }
+    );
 };
 
-ICP::ICP() {
-    this->max_iterations = 50;
-};
+void ICP::update_result(const ICPResult& result) {
+    // Incremental update of Rotation
+    this->_result.R = result.R * this->_result.R;
+    // Incremental update of Translation
+    this->_result.t = result.R * this->_result.t + result.t;
+    // Update error
+    this->_result.error = result.error;
+    // increment iterations
+    this->_result.iterations++;
+}
 
-ICP::ICP(
-    const std::shared_ptr<std::vector<Eigen::Vector2d>> cloud, const int max_iterations) {
-    this->max_iterations = max_iterations;
-    this->cloud = *cloud;
-    this->prev_scan = *cloud;
-};
+void ICP::update_scans(const std::vector<Eigen::Vector2d>& scan) {
+    // update reference
+    this->reference_scan = current_scan;
+    // update query
+    this->current_scan = scan;
+}
 
-ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d> &scan) {
+ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
+    // update reference and query
+    update_scans(scan);
 
-    Eigen::Matrix3d T_total = Eigen::Matrix3d::Identity();
-    
     // while (e has decreased and e > threshold)
     while (this->_result.error > this->_error_threshold)
     {
         // determine correspondences
-        determine_correspondences(scan);
+        determine_correspondences();
 
         // compute transformation params
-        estimate_transform(scan);
+        const ICPResult iterative_result = estimate_transform();
 
-        Eigen::Matrix3d T_inc = Eigen::Matrix3d::Identity();
-        T_inc.block<2, 2>(0, 0) = this->_result.R;
-        T_inc.block<2, 1>(0, 2) = this->_result.t;
-
-        T_total = T_inc * T_total;
+        update_result(iterative_result);
 
         // transform scan
-        transform_scan(scan);
-    }
-
-    this->_result.R = T_total.block<2, 2>(0, 0);
-    this->_result.t = T_total.block<2, 1>(0, 2);
-    
+        transform_scan(iterative_result);
+    }    
     return this->_result;
 };

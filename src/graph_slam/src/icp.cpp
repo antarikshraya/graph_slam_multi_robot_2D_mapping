@@ -106,7 +106,7 @@ ICPResult ICP::estimate_transform() {
 Eigen::Vector2d ICP::compute_centroid(const std::vector<Eigen::Vector2d>& scan) {
     const size_t size = scan.size();
 
-    const Eigen::Vector2d sum = std::reduce(scan.cbegin(), scan.cend(), Eigen::Vector2d::Zero());
+    const Eigen::Vector2d sum = std::reduce(scan.cbegin(), scan.cend(), Eigen::Vector2d{0., 0.});
 
     const Eigen::Vector2d centroid = sum / size;
     

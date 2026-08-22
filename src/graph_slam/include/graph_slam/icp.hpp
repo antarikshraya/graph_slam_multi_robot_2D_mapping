@@ -40,7 +40,7 @@ namespace graph_slam::icp {
 
             ICPResult _result;                                          // stores result of ICP each time `register_scan` finishes iteration
 
-            double _error_threshold;                                    // keeps scan matching until error shrinks below threshold 
+            double _error_threshold = 1e-8;                             // keeps scan matching until error shrinks below threshold 
 
             /* Private Methods */
 
@@ -86,7 +86,13 @@ namespace graph_slam::icp {
             void update_scans(const std::vector<Eigen::Vector2d>& scan);
 
         public:
-            /* Constructors and Destructors */
+
+            /**
+             * Default Constructor - can be called to instantiate when no scan is available
+             * default config:
+             * `max_iterations`: 50, `_error_threshold`: 1e-8
+            **/
+            explicit ICP();
 
             /**
              * Parametric Constructor saves provided scan as reference
@@ -94,8 +100,9 @@ namespace graph_slam::icp {
              * @param max_iterations maximum iterations to run ICP
             **/
             explicit ICP(
-                const std::shared_ptr<std::vector<Eigen::Vector2d>> scan, const int max_iterations
+                const std::shared_ptr<std::vector<Eigen::Vector2d>> scan, const int max_iterations, const double error_threshold = 1e-8
             );
+
 
             /* Public Methods */
 
@@ -105,5 +112,11 @@ namespace graph_slam::icp {
              * @returns `ICPResult` total `R`, `t`, and `error` after ICP `iterations`
             **/
             ICPResult register_scan(const std::vector<Eigen::Vector2d> &scan);
+
+            /**
+             * Manually set a scan (useful if ICP instantiated without reference)
+             * @param scan current scan
+            **/
+            void set_reference_scan(const std::vector<Eigen::Vector2d>& scan);
     };
 };

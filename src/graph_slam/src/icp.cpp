@@ -14,16 +14,10 @@ TODO robust kernel weighting
 
 using namespace graph_slam::icp;
 
-// void ICP::init(std::shared_ptr<std::vector<Point2D>> start_cloud)
-// {
-//     prev_cloud_ = start_cloud;
-//     std::cout << "Initatised";
-//     // RCLCPP_INFO(this->get_logger(),
-//     //             "Initialized ICP with first scan");
-// }
+ICP::ICP(const std::shared_ptr<std::vector<Eigen::Vector2d>> scan, const int max_iterations, const double error_threshold):
+    max_iterations{max_iterations}, reference_scan{*scan}, current_scan{*scan}, _error_threshold{error_threshold} {};
 
-ICP::ICP(const std::shared_ptr<std::vector<Eigen::Vector2d>> cloud, const int max_iterations):
-    max_iterations{max_iterations}, reference_scan{*cloud}, current_scan{*cloud} {};
+ICP::ICP() {};
 
 void ICP::remove_outliers() {
     // TODO implement outlier removal
@@ -39,20 +33,16 @@ void ICP::determine_correspondences() {
 
     for (size_t query = 0; query < num_pts; query++)
     {
-        int idx = -1;
-        const Eigen::Vector2d point = this->current_scan[query] ;
-        double min_dist_sq = 0;
+        const Eigen::Vector2d point = this->current_scan[query];
+        int idx = 0;
+        double min_dist_sq = (point - this->reference_scan[0]).squaredNorm();
 
         // check through all points in the reference scan
-        for (size_t match = 0; match < this->reference_scan.size(); match++)
+        for (size_t match = 1; match < this->reference_scan.size(); match++)
         {
             // squared norm is enough to indicate magnitude of distance without sqrt operation
             // small gainz are actually big gainz
-            const double dist_sq = (point - this->reference_scan.at(match)).squaredNorm();
-            // initialise minimum distance as the distance of the first candidate
-            if (query == 0) {
-                min_dist_sq = dist_sq;
-            }
+            const double dist_sq = (point - reference_scan[match]).squaredNorm();
 
             // update min dist if better found
             if (dist_sq < min_dist_sq) {
@@ -73,8 +63,8 @@ ICPResult ICP::estimate_transform() {
     // Covariance
     Eigen::Matrix2d H = Eigen::Matrix2d::Zero();
     for (size_t i = 0; i < this->current_scan.size(); ++i) {
-        const Eigen::Vector2d x = this->reference_scan[i] - x_centroid;
-        const Eigen::Vector2d y = this->current_scan[correspondences[i]] - y_centroid;
+        const Eigen::Vector2d x = this->current_scan[i] - x_centroid;
+        const Eigen::Vector2d y = this->reference_scan[correspondences[i]] - y_centroid;
 
         H += x * y.transpose();
     }
@@ -84,8 +74,17 @@ ICPResult ICP::estimate_transform() {
     const Eigen::Matrix2d U = svd.matrixU();
     const Eigen::Matrix2d V = svd.matrixV();
 
+    // reflection correction
+    Eigen::Matrix2d D = Eigen::Matrix2d::Identity();
+
+    // was getting det -1, so this is just here to fix the final R
+    if ((V * U.transpose()).determinant() < 0.0)
+    {
+        D(1, 1) = -1.0;
+    }
+
     // Rotation: V * U.t
-    const Eigen::Matrix2d R = V * U.transpose();
+    const Eigen::Matrix2d R = V * D * U.transpose();
 
     // Translation: y0 - R * x0
     const Eigen::Vector2d t = y_centroid - R * x_centroid;
@@ -146,8 +145,8 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
     // update reference and query
     update_scans(scan);
 
-    // while (e has decreased and e > threshold)
-    while (this->_result.error > this->_error_threshold)
+    // runs until convergence criterion (error threshold or max iterations) met
+    while (true)
     {
         // determine correspondences
         determine_correspondences();
@@ -159,6 +158,19 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
 
         // transform scan
         transform_scan(iterative_result);
+        // break loop if still not converged
+        if (iterative_result.iterations == this->max_iterations) {
+            break;
+        }
+        // 
+        if (iterative_result.error <= this->_error_threshold) {
+            break;
+        }
+        
     }    
     return this->_result;
 };
+
+void ICP::set_reference_scan(const std::vector<Eigen::Vector2d>& scan) {
+    this->reference_scan = scan;
+}

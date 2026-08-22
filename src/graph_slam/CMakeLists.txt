@@ -51,6 +51,12 @@ target_link_libraries(icp_scan_matcher_node icp motion_model graph_slam ${tf2_ro
     ${nav_msgs_TARGETS}
     ${geometry_msgs_TARGETS})
 
+# test for icp
+add_executable(icp_test)
+target_sources(icp_test PRIVATE src/icp_test.cpp)
+target_compile_features(icp_test PRIVATE cxx_std_17)
+target_link_libraries(icp_test PRIVATE icp)
+
 # Install targets
 install(TARGETS
     icp

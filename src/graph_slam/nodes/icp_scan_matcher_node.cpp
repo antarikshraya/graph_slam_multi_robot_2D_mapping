@@ -152,8 +152,8 @@ private:
         if (!initialized_)
         {
             // One-time init with the first scan (sets the reference/source cloud).
-
-            icp_.emplace(std::make_shared<std::vector<Eigen::Vector2d>>(current_cloud_), 50);
+            // icp_.emplace(std::make_shared<std::vector<Eigen::Vector2d>>(current_cloud_), 50);
+            icp_.set_reference_scan(current_cloud_);
             initialized_ = true;
             RCLCPP_INFO(this->get_logger(),
                         "ICP initialized with first scan (%zu points).", current_cloud_.size());
@@ -210,13 +210,15 @@ private:
         if (odom_edge.is_new_node)
         {
 
-            if (!icp_ || !initialized_ || current_cloud_.empty())
+            // removed !icp_
+            if (!initialized_ || current_cloud_.empty())
             {
                 RCLCPP_WARN(this->get_logger(), "ICP not ready, skipping new node.");
                 return;
             }
 
-            graph_slam::icp::ICPResult result = icp_.value().register_scan(current_cloud_);
+            // removed .value()
+            graph_slam::icp::ICPResult result = icp_.register_scan(current_cloud_);
             Eigen::Isometry3d icp_transformation = Eigen::Isometry3d::Identity();
             icp_transformation.linear().block<2, 2>(0, 0) = result.R;
             icp_transformation.translation() = Eigen::Vector3d(result.t.x(), result.t.y(), 0.0);
@@ -247,7 +249,13 @@ private:
     }
 
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
-    std::optional<graph_slam::icp::ICP> icp_;
+
+    const int max_iters = 50;
+    const double error_threshold = 1e-8;
+    graph_slam::icp::Pt2Pt mode;
+
+    graph_slam::icp::ICP icp_{mode, max_iters, error_threshold};
+    // std::optional<graph_slam::icp::ICP> icp_;
     bool initialized_;
 
     rclcpp::Subscription<nav_msgs::msg::Odometry>::SharedPtr wheel_odom_sub_;

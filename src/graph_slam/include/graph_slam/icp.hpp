@@ -22,49 +22,45 @@ namespace graph_slam::icp {
         int iterations = 0;     
     };
 
-    /* ICP class which provides modular scan alignment. Just initialise with constructor and initial scan
-    and call `register_scan` whenever a new scan is available. The class handles data association, outlier
-    removal, transform estimation, and scan transform. Upon presenting a new scan, the previous is moved to
-    the reference, allowing incremental and iterative scan matching. */
-    class ICP {
-        private:
-            /* Private Data */
+    class ICP_Mode {
+        protected:
+            std::vector<Eigen::Vector2d> _reference_scan;               // scan for reference
 
-            std::vector<Eigen::Vector2d> reference_scan;                // scan for reference
+            std::vector<Eigen::Vector2d> _current_scan;                 // current scan (query)
 
-            std::vector<Eigen::Vector2d> current_scan;                  // current scan (query)
-
-            int max_iterations = 50;                                    // maximum iterations for scan alignment
-
-            std::vector<int> correspondences;                           // index of correspondences
+            size_t _num_curr_pts = 0;                                   // number of points in current scan (queryw)
 
             ICPResult _result;                                          // stores result of ICP each time `register_scan` finishes iteration
 
-            double _error_threshold = 1e-8;                             // keeps scan matching until error shrinks below threshold 
-
-            /* Private Methods */
-
+        public:
             /**
-             * Pre-processes scan to filter outliers
+             * Estimates rotation and translation to transform and align scan with reference scan
+             * @returns incremental `ICPResult` of current iteration 
             **/
-            void remove_outliers();
+            virtual ICPResult estimate_transform() = 0;
 
             /**
-            * Generates correspondences based on nearest neighbour criterion to provide indices of matched points
+             * Determines correspondences based on the chosen `ICP_Mode`
             **/
-            void determine_correspondences();
-            
-           /**
-            * Estimates rotation and translation to transform and align scan with reference scan
-            * @returns incremental `ICPResult` of current iteration 
-           **/
-            ICPResult estimate_transform();
-            
+            virtual void determine_correspondences() = 0;
+
             /**
-             * transforms current scan with estimated R and t
+             * Sets provided scan as reference and current (only to be used once)
+             * @param scan current scan
+            **/
+            void set_reference_scan(const std::vector<Eigen::Vector2d>& scan);
+
+            /**
+             * Updates Reference and Query scans using provided scan
+             * @param scan current scan
+            **/
+            void update_scans(const std::vector<Eigen::Vector2d>& scan);
+
+            /**
+             * Updates stored accumulated result with incremental result
              * @param result `ICPResult` of current iteration 
             **/
-            void transform_scan(const ICPResult& result);
+            void update_result(const ICPResult& result);
 
             /**
             * Computes the centroid of a scan of points
@@ -74,44 +70,87 @@ namespace graph_slam::icp {
             Eigen::Vector2d compute_centroid(const std::vector<Eigen::Vector2d>& scan);
 
             /**
-             * Updates stored accumulated result with incremental result
+             * transforms current scan with estimated R and t
              * @param result `ICPResult` of current iteration 
             **/
-            void update_result(const ICPResult& result);
+            void transform_scan(const ICPResult& result);
 
             /**
-             * Updates Reference and Query scans using provided scan
-             * @param scan current scan
+             * Returns final result after ICP convergence criterion met
+             * @returns final ICP result
             **/
-            void update_scans(const std::vector<Eigen::Vector2d>& scan);
+            ICPResult result() const;
+    };
 
+    class Pt2Pt : public ICP_Mode {
+        private:
+            std::vector<int> _correspondences;                          // index of correspondences
+
+        public:
+            /**
+             * Estimates rotation and translation to transform and align scan with reference scan using Pt2Pt correspondences
+             * @returns incremental `ICPResult` of current iteration 
+            **/
+            ICPResult estimate_transform() override;
+
+            /**
+            * Generates correspondences based on nearest neighbour criterion to provide indices of matched points
+            **/
+            void determine_correspondences() override;
+    };
+
+    // // TODO
+    // class Pt2Plane : public ICP_Mode {
+    //     private:
+
+    //     public:
+    //         ICPResult estimate_transform() override;
+    // };
+
+    /* ICP class which provides modular scan alignment. Just initialise with constructor and initial scan
+    and call `register_scan` whenever a new scan is available. The class handles data association, outlier
+    removal, transform estimation, and scan transform. Upon presenting a new scan, the previous is moved to
+    the reference, allowing incremental and iterative scan matching. */
+    class ICP {
+        private:
+            int _max_iterations = 50;                                   // maximum iterations for scan alignment
+
+            double _error_threshold = 1e-8;                             // keeps scan matching until error shrinks below threshold (default 1e-8)
+
+            ICP_Mode& _icp_mode;                                        // mode for ICP (pt2pt, pt2plane, or plane2plane (future))
+            
+            /**
+             * checks if current number of iteration is within permissible range
+             * @param iterative result of current iteration
+             * @returns `true` if in range, else `false`
+            **/
+            bool check_iteration(const ICPResult& iterative) const;
+
+            /**
+             * checks if error of current iteration is within permissible range
+             * @param iterative result of current iteration
+             * @returns `true` if <= threshold, else `false`
+            **/
+            bool check_error_threshold(const ICPResult& iterative) const;
+            
         public:
 
             /**
-             * Default Constructor - can be called to instantiate when no scan is available
-             * default config:
-             * `max_iterations`: 50, `_error_threshold`: 1e-8
-            **/
-            explicit ICP();
-
-            /**
-             * Parametric Constructor saves provided scan as reference
-             * @param scan current scan
+             * Can be called to instantiate even when no scan is available. Must be followed by
+             * `set_reference_scan` before you can `register_scan`
+             * default config: `max_iterations`: 50, `_error_threshold`: 1e-8
+             * @param mode `Pt2Pt`, `Pt2Plane`, or `Plane2Plane`
              * @param max_iterations maximum iterations to run ICP
+             * @param error_threshold threshold to accept scan match
             **/
-            explicit ICP(
-                const std::shared_ptr<std::vector<Eigen::Vector2d>> scan, const int max_iterations, const double error_threshold = 1e-8
-            );
-
-
-            /* Public Methods */
+            explicit ICP(ICP_Mode& mode, const int max_iters = 50, const double error_threshold = 1e-8);
 
             /**
              * Receives a new scan, estimates transformation
              * @param scan current scan
              * @returns `ICPResult` total `R`, `t`, and `error` after ICP `iterations`
             **/
-            ICPResult register_scan(const std::vector<Eigen::Vector2d> &scan);
+            ICPResult register_scan(const std::vector<Eigen::Vector2d>& scan);
 
             /**
              * Manually set a scan (useful if ICP instantiated without reference)

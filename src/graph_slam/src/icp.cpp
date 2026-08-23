@@ -6,43 +6,33 @@
 #include "graph_slam/icp.hpp"
 
 /*
-TODO abstract ICP class with abstracted CorrespondenceFinder and Loss classes
 TODO plane 2 plane ICP
-TODO outlier removal
 TODO robust kernel weighting
 */
 
 using namespace graph_slam::icp;
 
-ICP::ICP(const std::shared_ptr<std::vector<Eigen::Vector2d>> scan, const int max_iterations, const double error_threshold):
-    max_iterations{max_iterations}, reference_scan{*scan}, current_scan{*scan}, _error_threshold{error_threshold} {};
+ICP::ICP(ICP_Mode& mode, const int max_iters, const double error_threshold):
+    _icp_mode{mode}, _max_iterations{max_iters}, _error_threshold{error_threshold} {};
 
-ICP::ICP() {};
-
-void ICP::remove_outliers() {
-    // TODO implement outlier removal
-};
-
-void ICP::determine_correspondences() {
-
-    const size_t num_pts = this->current_scan.size();
+void Pt2Pt::determine_correspondences() {
 
     // clear and reserve a vector the size of current scan    
-    correspondences.clear();
-    correspondences.reserve(num_pts);
+    _correspondences.clear();
+    _correspondences.reserve(_num_curr_pts);
 
-    for (size_t query = 0; query < num_pts; query++)
+    for (size_t query = 0; query < _num_curr_pts; query++)
     {
-        const Eigen::Vector2d point = this->current_scan[query];
+        const Eigen::Vector2d point = _current_scan[query];
         int idx = 0;
-        double min_dist_sq = (point - this->reference_scan[0]).squaredNorm();
+        double min_dist_sq = (point - _reference_scan[0]).squaredNorm();
 
         // check through all points in the reference scan
-        for (size_t match = 1; match < this->reference_scan.size(); match++)
+        for (size_t match = 1; match < _reference_scan.size(); match++)
         {
             // squared norm is enough to indicate magnitude of distance without sqrt operation
             // small gainz are actually big gainz
-            const double dist_sq = (point - reference_scan[match]).squaredNorm();
+            const double dist_sq = (point - _reference_scan[match]).squaredNorm();
 
             // update min dist if better found
             if (dist_sq < min_dist_sq) {
@@ -50,21 +40,21 @@ void ICP::determine_correspondences() {
                 idx = static_cast<int>(match);
             }
         }
-        correspondences.emplace_back(idx);
+        _correspondences.emplace_back(idx);
     }
 };
 
-ICPResult ICP::estimate_transform() {
+ICPResult Pt2Pt::estimate_transform() {
     // Centroids
 
-    const Eigen::Vector2d y_centroid = compute_centroid(this->reference_scan);
-    const Eigen::Vector2d x_centroid = compute_centroid(this->current_scan);
+    const Eigen::Vector2d ref_centroid = compute_centroid(_reference_scan);
+    const Eigen::Vector2d curr_centroid = compute_centroid(_current_scan);
 
     // Covariance
     Eigen::Matrix2d H = Eigen::Matrix2d::Zero();
-    for (size_t i = 0; i < this->current_scan.size(); ++i) {
-        const Eigen::Vector2d x = this->current_scan[i] - x_centroid;
-        const Eigen::Vector2d y = this->reference_scan[correspondences[i]] - y_centroid;
+    for (size_t i = 0; i < _num_curr_pts; ++i) {
+        const Eigen::Vector2d x = _current_scan[i] - curr_centroid;
+        const Eigen::Vector2d y = _reference_scan[_correspondences[i]] - ref_centroid;
 
         H += x * y.transpose();
     }
@@ -87,90 +77,109 @@ ICPResult ICP::estimate_transform() {
     const Eigen::Matrix2d R = V * D * U.transpose();
 
     // Translation: y0 - R * x0
-    const Eigen::Vector2d t = y_centroid - R * x_centroid;
+    const Eigen::Vector2d t = ref_centroid - R * curr_centroid;
 
     // Error update
     double error = 0.0;
 
-    for (size_t i = 0; i < this->current_scan.size(); ++i) {
-        Eigen::Vector2d transformed = R * this->current_scan[i] + t;
-        error += (transformed - this->reference_scan[correspondences[i]]).squaredNorm();
+    for (size_t i = 0; i < _num_curr_pts; ++i) {
+        Eigen::Vector2d transformed = R * _current_scan[i] + t;
+        error += (transformed - _reference_scan[_correspondences[i]]).squaredNorm();
     }
-    error = std::sqrt(error / this->current_scan.size());
+    error = std::sqrt(error / _num_curr_pts);
 
-    const ICPResult incremental{R, t, error, this->_result.iterations + 1};
+    const ICPResult incremental{R, t, error, _result.iterations + 1};
     return incremental;
 };
 
-Eigen::Vector2d ICP::compute_centroid(const std::vector<Eigen::Vector2d>& scan) {
-    const size_t size = scan.size();
+Eigen::Vector2d ICP_Mode::compute_centroid(const std::vector<Eigen::Vector2d>& scan) {
 
+    // sum all points
     const Eigen::Vector2d sum = std::reduce(scan.cbegin(), scan.cend(), Eigen::Vector2d{0., 0.});
-
-    const Eigen::Vector2d centroid = sum / size;
+    // normalise
+    const Eigen::Vector2d centroid = sum / scan.size();
     
     return centroid;
 }
 
-void ICP::transform_scan(const ICPResult& result) {
+void ICP_Mode::transform_scan(const ICPResult& result) {
     const Eigen::Matrix2d R = result.R;
     const Eigen::Vector2d t = result.t;
 
-    std::transform(this->current_scan.begin(), this->current_scan.end(), this->current_scan.begin(),
+    std::transform(_current_scan.begin(), _current_scan.end(), _current_scan.begin(),
         [&R, &t](const Eigen::Vector2d& point){
             return R * point + t;
         }
     );
 };
 
-void ICP::update_result(const ICPResult& result) {
+void ICP_Mode::update_result(const ICPResult& result) {
     // Incremental update of Rotation
-    this->_result.R = result.R * this->_result.R;
+    _result.R = result.R * _result.R;
     // Incremental update of Translation
-    this->_result.t = result.R * this->_result.t + result.t;
+    _result.t = result.R * _result.t + result.t;
     // Update error
-    this->_result.error = result.error;
+    _result.error = result.error;
     // increment iterations
-    this->_result.iterations++;
+    _result.iterations++;
 }
 
-void ICP::update_scans(const std::vector<Eigen::Vector2d>& scan) {
+void ICP_Mode::update_scans(const std::vector<Eigen::Vector2d>& scan) {
     // update reference
-    this->reference_scan = current_scan;
+    _reference_scan = _current_scan;
     // update query
-    this->current_scan = scan;
+    _current_scan = scan;
+    // update scan size
+    _num_curr_pts = _current_scan.size();
+}
+
+ICPResult ICP_Mode::result() const {
+    return _result;
 }
 
 ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
     // update reference and query
-    update_scans(scan);
+    _icp_mode.update_scans(scan);
 
     // runs until convergence criterion (error threshold or max iterations) met
     while (true)
     {
         // determine correspondences
-        determine_correspondences();
+        _icp_mode.determine_correspondences();
 
         // compute transformation params
-        const ICPResult iterative_result = estimate_transform();
+        const ICPResult iterative_result = _icp_mode.estimate_transform();
 
-        update_result(iterative_result);
+        _icp_mode.update_result(iterative_result);
 
         // transform scan
-        transform_scan(iterative_result);
-        // break loop if still not converged
-        if (iterative_result.iterations == this->max_iterations) {
+        _icp_mode.transform_scan(iterative_result);
+
+        std::cout << "\niter: " << iterative_result.iterations <<
+        "\nR: " << iterative_result.R << "\nt:" << iterative_result.t;
+
+        // break loop if either criterion met
+        if (check_iteration(iterative_result) || check_error_threshold(iterative_result)) {
             break;
-        }
-        // 
-        if (iterative_result.error <= this->_error_threshold) {
-            break;
-        }
-        
+        }        
     }    
-    return this->_result;
+    return _icp_mode.result();
 };
 
 void ICP::set_reference_scan(const std::vector<Eigen::Vector2d>& scan) {
-    this->reference_scan = scan;
+    _icp_mode.set_reference_scan(scan);
+}
+
+void ICP_Mode::set_reference_scan(const std::vector<Eigen::Vector2d>& scan) {
+    _reference_scan = scan;
+    _current_scan = scan;
+    _num_curr_pts = _current_scan.size();
+}
+
+bool ICP::check_iteration(const ICPResult& iterative) const {
+    return iterative.iterations == _max_iterations;
+}
+
+bool ICP::check_error_threshold(const ICPResult& iterative) const {
+    return iterative.error <= _error_threshold;
 }

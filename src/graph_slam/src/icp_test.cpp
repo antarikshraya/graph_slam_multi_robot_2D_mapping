@@ -85,13 +85,15 @@ int main() {
         Point to Point ICP Config
     */
 
-    std::shared_ptr<std::vector<Eigen::Vector2d>> scan_ptr = std::make_shared<std::vector<Eigen::Vector2d>> (scan);
+    // std::shared_ptr<std::vector<Eigen::Vector2d>> scan_ptr = std::make_shared<std::vector<Eigen::Vector2d>> (scan);
 
     const int max_iters = 50;
     const double error_threshold = 1e-8;
-    graph_slam::icp::ICP icp_object(scan_ptr, max_iters, error_threshold);
+    graph_slam::icp::Pt2Pt mode;
+    graph_slam::icp::ICP icp_object(mode, max_iters, error_threshold);
 
     std::cout << "\n1. Point to Point ICP\n";
+    icp_object.set_reference_scan(scan);
     const graph_slam::icp::ICPResult result = icp_object.register_scan(moved);
 
     std::cout << "\nResult after " << result.iterations << " iterations:\n" 

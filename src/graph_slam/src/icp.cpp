@@ -140,6 +140,8 @@ ICPResult ICP_Mode::result() const {
 ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
     // update reference and query
     _icp_mode.update_scans(scan);
+    // catches iterative result
+    ICPResult iterative_result;
 
     // runs until convergence criterion (error threshold or max iterations) met
     while (true)
@@ -148,7 +150,7 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
         _icp_mode.determine_correspondences();
 
         // compute transformation params
-        const ICPResult iterative_result = _icp_mode.estimate_transform();
+        iterative_result = _icp_mode.estimate_transform();
 
         _icp_mode.update_result(iterative_result);
 
@@ -177,7 +179,7 @@ void ICP_Mode::set_reference_scan(const std::vector<Eigen::Vector2d>& scan) {
 }
 
 bool ICP::check_iteration(const ICPResult& iterative) const {
-    return iterative.iterations == _max_iterations;
+    return iterative.iterations >= _max_iterations;
 }
 
 bool ICP::check_error_threshold(const ICPResult& iterative) const {

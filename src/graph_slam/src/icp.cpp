@@ -125,12 +125,17 @@ void ICP_Mode::update_result(const ICPResult& result) {
 }
 
 void ICP_Mode::update_scans(const std::vector<Eigen::Vector2d>& scan) {
-    // update reference
-    _reference_scan = _current_scan;
-    // update query
+    // Reference is the previous RAW scan, not the ICP-transformed one.
+    _reference_scan = _last_raw_scan;
+    // New raw query scan.
     _current_scan = scan;
+    // Remember the raw scan for the next registration.
+    _last_raw_scan = scan;
     // update scan size
     _num_curr_pts = _current_scan.size();
+
+    // Reset the accumulated result so each registration starts from identity.
+    _result = ICPResult{};
 }
 
 ICPResult ICP_Mode::result() const {
@@ -143,6 +148,7 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
     // catches iterative result
     ICPResult iterative_result;
 
+    std::cout<<"Scan updated"<<std::endl;
     // runs until convergence criterion (error threshold or max iterations) met
     while (true)
     {
@@ -175,6 +181,7 @@ void ICP::set_reference_scan(const std::vector<Eigen::Vector2d>& scan) {
 void ICP_Mode::set_reference_scan(const std::vector<Eigen::Vector2d>& scan) {
     _reference_scan = scan;
     _current_scan = scan;
+    _last_raw_scan = scan;
     _num_curr_pts = _current_scan.size();
 }
 

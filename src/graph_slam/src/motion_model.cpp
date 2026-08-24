@@ -1,5 +1,7 @@
 #include "graph_slam/motion_model.hpp"
 
+#include <iostream>
+
 using namespace graph_slam::motion_model;
              
 MotionModel::MotionModel()
@@ -99,6 +101,7 @@ OdometryEdge MotionModel::update(const Eigen::Isometry3d &odom_pose)
     }
 
     // Assemble the edge: z_ij, Omega_ij, and a seed global pose.
+    std::cout<< "MotionModel::update: new node created"<< std::endl;
     edge.is_new_node = true;
     edge.relative_transform = rel;
     edge.information = computeInformationMatrix(rot1, dtrans, rot2);

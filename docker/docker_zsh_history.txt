@@ -349,3 +349,129 @@ source install/local_setup.zsh
 source install/local_setup.zsh
 : 1782916014:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
 : 1782916036:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787347208:0;set_sour
+: 1787347214:0;zenoh
+: 1787347230:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787348618:0;zenoh
+: 1787348733:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1787348740:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787386738:0;set_sour
+: 1787386752:0;zenoh
+: 1787386771:0;set_sour
+: 1787386865:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787387654:0;exit
+: 1787387673:0;set_sour
+: 1787387679:0;zenoh
+: 1787387705:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787388027:0;ls
+: 1787388040:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787388361:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787388477:0;set_sour
+: 1787388489:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1787388642:0;set_sour
+: 1787388656:0;ros2 topic list
+: 1787388672:0;ros2 topic echo /joy0
+: 1787388690:0;ros2 topic list
+: 1787388705:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1787388749:0;ros2 topic list
+: 1787388818:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787388857:0;ros2 topic list
+: 1787388861:0;set_sour
+: 1787388865:0;ros2 topic list
+: 1787389040:0;exit
+: 1787389071:0;ls
+: 1787389077:0;set_sour
+: 1787389082:0;zenoh
+: 1787389104:0;set_sour
+: 1787389112:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787389131:0;ros2 topic list
+: 1787389138:0;set_sour
+: 1787389142:0;ros2 topic list
+: 1787389154:0;set_sour
+: 1787389162:0;ros2 topic list
+: 1787389175:0;set_sour
+: 1787389183:0;ros2 topic list
+: 1787389195:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787389208:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1787389470:0;ros2 topic echo /map
+: 1787389738:0;ps
+: 1787389745:0;pkill 5483
+: 1787389747:0;ps
+: 1787389754:0;kill -9 5483
+: 1787389756:0;ls
+: 1787389758:0;ps
+: 1787389765:0;kill -z 5483
+: 1787389846:0;kill -9 5483
+: 1787389852:0;sudo kill -9 5483
+: 1787389854:0;ps
+: 1787389887:0;kill -1 5483
+: 1787389889:0;ps
+: 1787390036:0;xkill
+: 1787390098:0;ps
+: 1787390119:0;exit
+: 1787390144:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787390189:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787390206:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787417500:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787417520:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787417527:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787417672:0;ros2 launch navigator teleop_with_joy_launch.py
+: 1787417905:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787417924:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787417965:0;ros2 topic list
+: 1787417979:0;ros2 topic echo /TT_robot0/wheel_odom
+: 1787418091:0;ros2 topic list
+: 1787418111:0;set_sour
+: 1787418114:0;ros2 topic list
+: 1787418118:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787418157:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787418200:0;ros2 topic list
+: 1787418207:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787418561:0;ps
+: 1787418571:0;kill -9 20565
+: 1787418573:0;ps
+: 1787418577:0;exit
+: 1787418579:0;ps
+: 1787418583:0;exity
+: 1787418585:0;exit
+: 1787418604:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787418688:0;set_sour
+: 1787418694:0;ros2 topic list
+: 1787418701:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787418793:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787418800:0;ros2 topic list
+: 1787418857:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787418895:0;ros2 topic echo /map
+: 1787426777:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787426826:0;set_sour
+: 1787426840:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787426848:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787428772:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787429683:0;set_sour
+: 1787429689:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1787429711:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787429894:0;exit
+: 1787431814:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=1
+: 1787431826:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787431913:0;set_sour
+: 1787431919:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787431922:0;set_sour
+: 1787431927:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787433213:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=1
+: 1787433219:0;ros2 run graph_slam icp_scan_matcher_node
+: 1787433309:0;exit
+: 1787433323:0;set_sour
+: 1787433331:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release\
+source install/local_setup.zsh
+: 1787433335:0;ros2 topic list
+: 1787433342:0;ros2 run graph_slam icp_scan_matcher_node

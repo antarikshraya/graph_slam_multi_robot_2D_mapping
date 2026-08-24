@@ -28,6 +28,8 @@ namespace graph_slam::icp {
 
             std::vector<Eigen::Vector2d> _current_scan;                 // current scan (query)
 
+            std::vector<Eigen::Vector2d> _last_raw_scan;                // previous raw (untransformed) scan, used as next reference
+
             size_t _num_curr_pts = 0;                                   // number of points in current scan (queryw)
 
             ICPResult _result;                                          // stores result of ICP each time `register_scan` finishes iteration

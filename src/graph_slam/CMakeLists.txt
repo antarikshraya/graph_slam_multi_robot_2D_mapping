@@ -36,7 +36,7 @@ target_include_directories(motion_model PUBLIC
 target_link_libraries(motion_model PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp ${nav_msgs_TARGETS} ${rclcpp_TARGETS})
 
 # Graph SLAM library
-add_library(graph_slam STATIC src/graph_slam.cpp)
+add_library(graph_slam STATIC src/graph_slam.cpp src/map.cpp)
 target_include_directories(graph_slam PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>

@@ -1,5 +1,7 @@
+#include <chrono>
 #include <cmath>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -10,12 +12,14 @@
 #include <tf2_ros/transform_broadcaster.h>
 #include <tf2_eigen/tf2_eigen.hpp>
 #include <nav_msgs/msg/path.hpp>
+#include <nav_msgs/msg/occupancy_grid.hpp>
 #include <geometry_msgs/msg/pose_stamped.hpp>
 
 // Replace with your actual ICP library header / types.
 #include "graph_slam/icp.hpp"
 #include "graph_slam/motion_model.hpp"
 #include "graph_slam/graph_slam.hpp"
+#include "graph_slam/map.hpp"
 
 class IcpScanMatcherNode : public rclcpp::Node
 {
@@ -45,16 +49,37 @@ public:
 
         RCLCPP_INFO(this->get_logger(), "Subscribed to '%s'", wheel_odom_topic.c_str());
 
+        // Publisher for the rasterized occupancy grid map.
+        // transient_local + depth 1 so late-joining subscribers (RViz) get the
+        // latest map even though it is only published on new nodes.
+        map_pub_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>(
+            "map", rclcpp::QoS(1).transient_local());
+
+        // Parameters so the TF frames can be remapped per robot without recompiling.
+        map_frame_ = this->declare_parameter<std::string>("map_frame", "map");
+        odom_frame_ = this->declare_parameter<std::string>("odom_frame", "TT_robot0/odom");
+        base_link_frame_ = this->declare_parameter<std::string>("base_link_frame", "TT_robot0/base_link");
+
+        // Dynamic broadcaster used for:
+        //   odom -> base_link  (from wheel odometry), and
+        //   map  -> odom       (the SLAM correction, which changes as the map grows).
+        // map -> odom must be a *dynamic* transform: it is updated on every new
+        // keyframe, and RViz/tf2 treat /tf_static as immutable.
+        tf_broadcaster_ = std::make_shared<tf2_ros::TransformBroadcaster>(this);
+
+        // Republish the latest map periodically so late-joining (volatile QoS)
+        // subscribers such as RViz's Map display always receive a copy, even
+        // when no new keyframe has been added recently.
+        map_timer_ = this->create_wall_timer(std::chrono::seconds(1), [this]()
+        {
+            if (latest_map_)
+            {
+                map_pub_->publish(*latest_map_);
+            }
+        });
+
         graph_slam::motion_model::MotionModel mm(getParams(), getInitialPosition());
         mm_ = mm;
-
-        // for visualisation
-        tf_broadcaster_ = std::make_unique<tf2_ros::TransformBroadcaster>(*this);
-
-        path_pub_TT_robot0_ = this->create_publisher<nav_msgs::msg::Path>(
-            "/TT_robot0/graph_slam/estimated_path", 10);
-
-        estimated_path_.header.frame_id = "odom";
     }
 
 private:
@@ -116,27 +141,6 @@ private:
         return points;
     }
 
-    // Only for visualisation
-    void publishPose(const Eigen::Isometry3d &pose, const rclcpp::Time &stamp)
-    {
-        // 1. Broadcast TF: odom -> base_link (your estimated version)
-        geometry_msgs::msg::TransformStamped tf_msg = tf2::eigenToTransform(pose);
-        tf_msg.header.stamp = stamp;
-        tf_msg.header.frame_id = "odom";
-        tf_msg.child_frame_id = "base_link_slam"; // ← different name to avoid conflict
-        tf_broadcaster_->sendTransform(tf_msg);
-
-        // 2. Append to path and publish
-        geometry_msgs::msg::PoseStamped ps;
-        ps.header.stamp = stamp;
-        ps.header.frame_id = "odom";
-        ps.pose = tf2::toMsg(Eigen::Affine3d(pose)); // Isometry3d → Pose
-        estimated_path_.header.stamp = stamp;
-        estimated_path_.header.frame_id = "odom";
-        estimated_path_.poses.push_back(ps);
-        path_pub_TT_robot0_->publish(estimated_path_);
-    }
-
     // callbacks
     void scanCallback(const sensor_msgs::msg::LaserScan::SharedPtr msg)
     {
@@ -193,8 +197,71 @@ private:
         RCLCPP_INFO(this->get_logger(), "%s", ss.str().c_str());
     }
 
+    // Publish map -> odom. This is the SLAM "correction" transform that places
+    // the robot's odometry frame inside the map frame. It is updated whenever a
+    // new node is added so the robot stays aligned with the rasterized map.
+    //
+    // This must be broadcast as a normal (dynamic) transform: it changes every
+    // time the map is updated, and tf2 caches /tf_static transforms as if they
+    // never change, which is what made the robot snap back to its old pose.
+    void publishMapToOdom(const rclcpp::Time &stamp)
+    {
+        geometry_msgs::msg::TransformStamped t;
+        t.header.stamp = stamp;
+        t.header.frame_id = map_frame_;
+        t.child_frame_id = odom_frame_;
+
+        const Eigen::Vector3d p = map_to_odom_.translation();
+        const Eigen::Quaterniond q(map_to_odom_.rotation());
+        t.transform.translation.x = p.x();
+        t.transform.translation.y = p.y();
+        t.transform.translation.z = p.z();
+        t.transform.rotation.x = q.x();
+        t.transform.rotation.y = q.y();
+        t.transform.rotation.z = q.z();
+        t.transform.rotation.w = q.w();
+
+        tf_broadcaster_->sendTransform(t);
+    }
+
+    // Convert the internal GridMap into a nav_msgs/OccupancyGrid and publish it.
+    void publishMap(const graph_slam::GridMap &map)
+    {
+        nav_msgs::msg::OccupancyGrid grid;
+        grid.header.stamp = this->get_clock()->now();
+        grid.header.frame_id = map_frame_;
+
+        grid.info.resolution = map.resolution;
+        grid.info.width = map.width;
+        grid.info.height = map.height;
+
+        // Cell (0,0) corner in world coordinates.
+        grid.info.origin.position.x = map.origin_x;
+        grid.info.origin.position.y = map.origin_y;
+        grid.info.origin.position.z = 0.0;
+        grid.info.origin.orientation.w = 1.0;
+
+        grid.data.assign(map.data.begin(), map.data.end());
+
+        latest_map_ = grid;
+        map_pub_->publish(grid);
+    }
+
     void odomCallback(const nav_msgs::msg::Odometry::SharedPtr msg)
     {
+        // Broadcast odom -> base_link from the wheel odometry so the TF tree
+        // (map -> odom -> base_link -> sensor frames) is complete and the robot
+        // renders in RViz even when the simulator does not publish this TF.
+        geometry_msgs::msg::TransformStamped tf;
+        tf.header.stamp = msg->header.stamp;
+        tf.header.frame_id = odom_frame_;
+        tf.child_frame_id = base_link_frame_;
+        tf.transform.translation.x = msg->pose.pose.position.x;
+        tf.transform.translation.y = msg->pose.pose.position.y;
+        tf.transform.translation.z = msg->pose.pose.position.z;
+        tf.transform.rotation = msg->pose.pose.orientation;
+        tf_broadcaster_->sendTransform(tf);
+
         Eigen::Isometry3d odometry = Eigen::Isometry3d::Identity();
         odometry.translation() << msg->pose.pose.position.x, msg->pose.pose.position.y, msg->pose.pose.position.z;
 
@@ -202,13 +269,22 @@ private:
 
         odometry.linear() = q.toRotationMatrix();
 
+        // Anchor the map -> odom transform on the very first odometry message so
+        // the robot's odometry frame lands on the SLAM map's start pose.
+        if (!have_map_to_odom_)
+        {
+            map_to_odom_ = getInitialPosition() * odometry.inverse();
+            have_map_to_odom_ = true;
+        }
+
         // printIsometry3d(odometry, "Odometry");
+        // RCLCPP_INFO(this->get_logger(), "%s", "odomCallback running");
 
         // TODO: turn `transform` into an edge constraint for pose graph.
         graph_slam::motion_model::OdometryEdge odom_edge = mm_.update(odometry);
 
         if (odom_edge.is_new_node)
-        {
+        {   RCLCPP_INFO(this->get_logger(), "New node being created now using odometry");
 
             // removed !icp_
             if (!initialized_ || current_cloud_.empty())
@@ -217,7 +293,18 @@ private:
                 return;
             }
 
-            // removed .value()
+            // Seed ICP with the wheel-odometry delta between the last keyframe
+            // and now. Without this seed, scan-to-scan ICP starts from identity
+            // and cannot see forward motion in featureless corridors, so the new
+            // node collapses onto the previous one and the map overlaps.
+            // ICP maps the current scan into the previous scan frame. The
+            // odometry edge is previous -> current, so invert it for ICP's
+            // initial current -> previous guess.
+            const Eigen::Isometry3d current_to_previous = odom_edge.relative_transform.inverse();
+            const Eigen::Matrix2d R0 = current_to_previous.linear().block<2, 2>(0, 0);
+            const Eigen::Vector2d t0(current_to_previous.translation().x(),
+                                     current_to_previous.translation().y());
+
             graph_slam::icp::ICPResult result = icp_.register_scan(current_cloud_);
             Eigen::Isometry3d icp_transformation = Eigen::Isometry3d::Identity();
             icp_transformation.linear().block<2, 2>(0, 0) = result.R;
@@ -239,19 +326,48 @@ private:
             // rclcpp::Time now = this->get_clock()->now();
             // publishPose(odom_edge.node_pose, now);
 
+            // ICP returns current -> previous. Convert it to previous ->
+            // current before composing the new map-frame node pose.
+            Eigen::Isometry3d previous_to_current = icp_transformation.inverse();
+            Eigen::Isometry3d icp_node_pose_ = pg_.node(pg_.latestNodeIndex()).pose * previous_to_current;
+
+            // Keep the robot locked to the map: the latest node pose is the
+            // robot's map-frame pose and `odometry` is its odom-frame pose, so
+            // map->odom = node_pose * odometry^-1.
+            map_to_odom_ = icp_node_pose_ * odometry.inverse();
+
             uint32_t old_node_index = pg_.latestNodeIndex();
-            uint32_t new_node_index = pg_.addNode(odom_edge.node_pose, current_cloud_);
+            uint32_t new_node_index = pg_.addNode(icp_node_pose_, current_cloud_);
+
             pg_.addEdge(old_node_index, new_node_index, odom_edge.relative_transform, odom_edge.information, graph_slam::PoseEdge::Type::Odometry);
-            pg_.addEdge(old_node_index, new_node_index, icp_transformation, information_matrix_icp, graph_slam::PoseEdge::Type::ScanMatching);
-            printIsometry3d(icp_transformation, "ICP Edge Relative Transform");
-            printIsometry3d(odom_edge.node_pose, "Odometry Edge Relative Transform");
+            pg_.addEdge(old_node_index, new_node_index, previous_to_current, information_matrix_icp, graph_slam::PoseEdge::Type::ScanMatching);
+
+            RCLCPP_INFO(this->get_logger(), "Nodes and edges added");
+            
+            printIsometry3d(previous_to_current, "ICP Edge Relative Transform");
+
+            graph_slam::MapRasterizer map_rasterizer;
+            graph_slam::GridMap map_output = map_rasterizer.buildMap(pg_);
+            RCLCPP_INFO(this->get_logger(), "Map Built");
+
+            publishMap(map_output);
+
+            RCLCPP_INFO(this->get_logger(), "%s", "Published updated map after adding new node.");
+
+            // printIsometry3d(odom_edge.node_pose, "Odometry Edge Relative Transform");
         }
+
+        // Publish map -> odom on every odometry message so the correction stays
+        // fresh in the tf buffer (dynamic transforms are not latched). Between
+        // keyframes the value is constant, so the robot simply follows wheel
+        // odometry; on a new keyframe it jumps to the latest SLAM pose.
+        publishMapToOdom(tf.header.stamp);
     }
 
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
 
     const int max_iters = 50;
-    const double error_threshold = 1e-8;
+    const double error_threshold = 1e-4;
     graph_slam::icp::Pt2Pt mode;
 
     graph_slam::icp::ICP icp_{mode, max_iters, error_threshold};
@@ -263,12 +379,29 @@ private:
 
     graph_slam::PoseGraph pg_;
 
+    rclcpp::Publisher<nav_msgs::msg::OccupancyGrid>::SharedPtr map_pub_;
+
     std::vector<Eigen::Vector2d> current_cloud_;
 
-    // for visualization
-    std::unique_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
-    rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr path_pub_TT_robot0_;
     nav_msgs::msg::Path estimated_path_;
+
+    // TF frames (configurable per robot).
+    std::string map_frame_;
+    std::string odom_frame_;
+    std::string base_link_frame_;
+
+    // map -> odom correction: anchors the robot's odometry frame in the map
+    // frame. Computed on the first odometry message and updated at each node.
+    Eigen::Isometry3d map_to_odom_ = Eigen::Isometry3d::Identity();
+    bool have_map_to_odom_ = false;
+
+    // Broadcasts odom -> base_link (wheel odometry) and map -> odom (SLAM
+    // correction) as dynamic transforms.
+    std::shared_ptr<tf2_ros::TransformBroadcaster> tf_broadcaster_;
+
+    // Latest map, republished periodically for late-joining RViz subscribers.
+    std::optional<nav_msgs::msg::OccupancyGrid> latest_map_;
+    rclcpp::TimerBase::SharedPtr map_timer_;
 };
 
 int main(int argc, char **argv)

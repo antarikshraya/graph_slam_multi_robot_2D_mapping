@@ -30,6 +30,8 @@ namespace graph_slam::icp {
 
             std::vector<Eigen::Vector2d> _last_raw_scan;                // previous raw (untransformed) scan, used as next reference
 
+            std::vector<int> _correspondences;                          // index of correspondences
+
             size_t _num_curr_pts = 0;                                   // number of points in current scan (queryw)
 
             ICPResult _result;                                          // stores result of ICP each time `register_scan` finishes iteration
@@ -42,9 +44,9 @@ namespace graph_slam::icp {
             virtual ICPResult estimate_transform() = 0;
 
             /**
-             * Determines correspondences based on the chosen `ICP_Mode`
+             * Determines correspondences based on the chosen `ICP_Mode`. Default: nearest neighbour
             **/
-            virtual void determine_correspondences() = 0;
+            virtual void determine_correspondences();
 
             /**
              * Sets provided scan as reference and current (only to be used once)
@@ -53,10 +55,10 @@ namespace graph_slam::icp {
             void set_reference_scan(const std::vector<Eigen::Vector2d>& scan);
 
             /**
-             * Updates Reference and Query scans using provided scan
+             * Updates Reference and Query scans using provided scan. Resets internal state and flags
              * @param scan current scan
             **/
-            void update_scans(const std::vector<Eigen::Vector2d>& scan);
+            virtual void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan);
 
             /**
              * Updates stored accumulated result with incremental result
@@ -86,7 +88,6 @@ namespace graph_slam::icp {
 
     class Pt2Pt : public ICP_Mode {
         private:
-            std::vector<int> _correspondences;                          // index of correspondences
 
         public:
             /**
@@ -94,20 +95,51 @@ namespace graph_slam::icp {
              * @returns incremental `ICPResult` of current iteration 
             **/
             ICPResult estimate_transform() override;
-
-            /**
-            * Generates correspondences based on nearest neighbour criterion to provide indices of matched points
-            **/
-            void determine_correspondences() override;
     };
 
-    // // TODO
-    // class Pt2Plane : public ICP_Mode {
-    //     private:
+    class Pt2Pt_LS : public ICP_Mode {
+        private:
 
-    //     public:
-    //         ICPResult estimate_transform() override;
-    // };
+        public:
+            /**
+             * Estimates rotation and translation to transform and align scan with reference scan using Pt2Pt correspondences
+             * @returns incremental `ICPResult` of current iteration 
+            **/
+            ICPResult estimate_transform() override;
+    };
+
+    class Pt2Plane : public ICP_Mode {
+        private:
+            std::vector<int> _correspondences;                          // index of correspondences
+
+            std::vector<Eigen::Vector2d> _normals;                      // normals of `reference_scan` at each index
+
+            bool _normals_computed = false;                             // flag to check if normals have been computed already
+
+            /**
+             * computes normals for each point in the scan
+            **/
+            void compute_normals();
+
+        public:
+            /**
+             * Estimates rotation and translation to transform and align scan with reference scan using Pt2Plane correspondences and normals
+             * @returns incremental `ICPResult` of current iteration 
+            **/
+            ICPResult estimate_transform() override;
+
+            /**
+            * Generates correspondences based on nearest neighbour criterion to provide indices of
+            * matched points and computes normals
+            **/
+            void determine_correspondences() override;
+
+            /**
+             * Updates Reference and Query scans using provided scan. Resets internal state and flags
+             * @param scan current scan
+            **/
+            void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) override;
+    };
 
     /* ICP class which provides modular scan alignment. Just initialise with constructor and initial scan
     and call `register_scan` whenever a new scan is available. The class handles data association, outlier

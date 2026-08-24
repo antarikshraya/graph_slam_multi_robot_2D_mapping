@@ -15,35 +15,6 @@ using namespace graph_slam::icp;
 ICP::ICP(ICP_Mode& mode, const int max_iters, const double error_threshold):
     _icp_mode{mode}, _max_iterations{max_iters}, _error_threshold{error_threshold} {};
 
-void Pt2Pt::determine_correspondences() {
-
-    // clear and reserve a vector the size of current scan    
-    _correspondences.clear();
-    _correspondences.reserve(_num_curr_pts);
-
-    for (size_t query = 0; query < _num_curr_pts; query++)
-    {
-        const Eigen::Vector2d point = _current_scan[query];
-        int idx = 0;
-        double min_dist_sq = (point - _reference_scan[0]).squaredNorm();
-
-        // check through all points in the reference scan
-        for (size_t match = 1; match < _reference_scan.size(); match++)
-        {
-            // squared norm is enough to indicate magnitude of distance without sqrt operation
-            // small gainz are actually big gainz
-            const double dist_sq = (point - _reference_scan[match]).squaredNorm();
-
-            // update min dist if better found
-            if (dist_sq < min_dist_sq) {
-                min_dist_sq = dist_sq;
-                idx = static_cast<int>(match);
-            }
-        }
-        _correspondences.emplace_back(idx);
-    }
-};
-
 ICPResult Pt2Pt::estimate_transform() {
     // Centroids
 
@@ -124,7 +95,7 @@ void ICP_Mode::update_result(const ICPResult& result) {
     _result.iterations++;
 }
 
-void ICP_Mode::update_scans(const std::vector<Eigen::Vector2d>& scan) {
+void ICP_Mode::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
     // Reference is the previous RAW scan, not the ICP-transformed one.
     _reference_scan = _last_raw_scan;
     // New raw query scan.
@@ -138,17 +109,22 @@ void ICP_Mode::update_scans(const std::vector<Eigen::Vector2d>& scan) {
     _result = ICPResult{};
 }
 
+void Pt2Plane::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
+    ICP_Mode::prepare_for_next_scan(scan);
+
+    // reset flags
+    _normals_computed = false;
+}
+
 ICPResult ICP_Mode::result() const {
     return _result;
 }
 
 ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
     // update reference and query
-    _icp_mode.update_scans(scan);
-    // catches iterative result
-    ICPResult iterative_result;
+    _icp_mode.prepare_for_next_scan(scan);
 
-    std::cout<<"Scan updated"<<std::endl;
+    // std::cout<<"Scan updated"<<std::endl;
     // runs until convergence criterion (error threshold or max iterations) met
     while (true)
     {
@@ -156,15 +132,15 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
         _icp_mode.determine_correspondences();
 
         // compute transformation params
-        iterative_result = _icp_mode.estimate_transform();
+        ICPResult iterative_result = _icp_mode.estimate_transform();
 
         _icp_mode.update_result(iterative_result);
 
         // transform scan
         _icp_mode.transform_scan(iterative_result);
 
-        std::cout << "\niter: " << iterative_result.iterations <<
-        "\nR: " << iterative_result.R << "\nt:" << iterative_result.t;
+        // std::cout << "\niter: " << iterative_result.iterations <<
+        // "\nR: " << iterative_result.R << "\nt:" << iterative_result.t;
 
         // break loop if either criterion met
         if (check_iteration(iterative_result) || check_error_threshold(iterative_result)) {
@@ -192,3 +168,182 @@ bool ICP::check_iteration(const ICPResult& iterative) const {
 bool ICP::check_error_threshold(const ICPResult& iterative) const {
     return iterative.error <= _error_threshold;
 }
+
+void Pt2Plane::compute_normals() {
+    // reserve space in normals
+    _normals.reserve(_reference_scan.size());
+
+    double dy = 0;  // y derivative
+    double dx = 0;  // x derivative
+
+    // for terminal indices: forward/ backward difference
+    // for non-terminal indices: central difference
+    // 2d normal = -dy/dx
+
+    // i_1 - i_0
+    dy = _reference_scan[1].y() - _reference_scan[0].y();
+    dx = _reference_scan[1].x() - _reference_scan[0].x();
+
+    // first normal
+    _normals[0] = Eigen::Vector2d{-dy, dx}.normalized();
+
+    const size_t num_ref_pts = _reference_scan.size();
+
+    // i_n - i_n-1
+    dy = _reference_scan.back().y() - _reference_scan[num_ref_pts -1].y();
+    dx = _reference_scan.back().x() - _reference_scan[num_ref_pts -1].x();
+
+    // last normal
+    _normals[num_ref_pts] = Eigen::Vector2d{-dy, dx}.normalized();
+
+    // compute normals for each index in reference (except terminal)
+    for (size_t i = 1; i < num_ref_pts - 1; i++)
+    {
+        const Eigen::Vector2d prev = _reference_scan[i - 1];
+        const Eigen::Vector2d next = _reference_scan[i + 1];
+        const Eigen::Vector2d curr = _reference_scan[i];
+
+        dy = prev.y() - next.y();
+        dx = prev.x() - next.x();
+
+        _normals[i] = Eigen::Vector2d{-dy, dx}.normalized();
+    }
+    
+    // switch flag on
+    _normals_computed = true;
+}
+
+void Pt2Plane::determine_correspondences() {
+    ICP_Mode::determine_correspondences();
+
+    // additionally, compute normals
+    if (!_normals_computed) {
+        compute_normals();
+    }
+};
+
+// FIXME pt2pt -> pt2plane
+ICPResult Pt2Plane::estimate_transform() {
+    // Centroids
+
+    const Eigen::Vector2d ref_centroid = compute_centroid(_reference_scan);
+    const Eigen::Vector2d curr_centroid = compute_centroid(_current_scan);
+
+    // Covariance
+    Eigen::Matrix2d H = Eigen::Matrix2d::Zero();
+    for (size_t i = 0; i < _num_curr_pts; ++i) {
+        const Eigen::Vector2d x = _current_scan[i] - curr_centroid;
+        const Eigen::Vector2d y = _reference_scan[_correspondences[i]] - ref_centroid;
+
+        H += x * y.transpose();
+    }
+
+    // SVD(H) = U * D * V.t
+    const Eigen::JacobiSVD<Eigen::Matrix2d> svd(H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+    const Eigen::Matrix2d U = svd.matrixU();
+    const Eigen::Matrix2d V = svd.matrixV();
+
+    // reflection correction
+    Eigen::Matrix2d D = Eigen::Matrix2d::Identity();
+
+    // was getting det -1, so this is just here to fix the final R
+    if ((V * U.transpose()).determinant() < 0.0)
+    {
+        D(1, 1) = -1.0;
+    }
+
+    // Rotation: V * U.t
+    const Eigen::Matrix2d R = V * D * U.transpose();
+
+    // Translation: y0 - R * x0
+    const Eigen::Vector2d t = ref_centroid - R * curr_centroid;
+
+    // Error update
+    double error = 0.0;
+
+    for (size_t i = 0; i < _num_curr_pts; ++i) {
+        Eigen::Vector2d transformed = R * _current_scan[i] + t;
+        error += (transformed - _reference_scan[_correspondences[i]]).squaredNorm();
+    }
+    error = std::sqrt(error / _num_curr_pts);
+
+    const ICPResult incremental{R, t, error, _result.iterations + 1};
+    return incremental;
+};
+
+// FIXME SVD -> LS
+ICPResult Pt2Pt_LS::estimate_transform() {
+// Centroids
+
+    const Eigen::Vector2d ref_centroid = compute_centroid(_reference_scan);
+    const Eigen::Vector2d curr_centroid = compute_centroid(_current_scan);
+
+    // Covariance
+    Eigen::Matrix2d H = Eigen::Matrix2d::Zero();
+    for (size_t i = 0; i < _num_curr_pts; ++i) {
+        const Eigen::Vector2d x = _current_scan[i] - curr_centroid;
+        const Eigen::Vector2d y = _reference_scan[_correspondences[i]] - ref_centroid;
+
+        H += x * y.transpose();
+    }
+
+    // SVD(H) = U * D * V.t
+    const Eigen::JacobiSVD<Eigen::Matrix2d> svd(H, Eigen::ComputeFullU | Eigen::ComputeFullV);
+    const Eigen::Matrix2d U = svd.matrixU();
+    const Eigen::Matrix2d V = svd.matrixV();
+
+    // reflection correction
+    Eigen::Matrix2d D = Eigen::Matrix2d::Identity();
+
+    // was getting det -1, so this is just here to fix the final R
+    if ((V * U.transpose()).determinant() < 0.0)
+    {
+        D(1, 1) = -1.0;
+    }
+
+    // Rotation: V * U.t
+    const Eigen::Matrix2d R = V * D * U.transpose();
+
+    // Translation: y0 - R * x0
+    const Eigen::Vector2d t = ref_centroid - R * curr_centroid;
+
+    // Error update
+    double error = 0.0;
+
+    for (size_t i = 0; i < _num_curr_pts; ++i) {
+        Eigen::Vector2d transformed = R * _current_scan[i] + t;
+        error += (transformed - _reference_scan[_correspondences[i]]).squaredNorm();
+    }
+    error = std::sqrt(error / _num_curr_pts);
+
+    const ICPResult incremental{R, t, error, _result.iterations + 1};
+    return incremental;
+}
+
+void ICP_Mode::determine_correspondences() {
+    // clear and reserve a vector the size of current scan    
+    _correspondences.clear();
+    _correspondences.reserve(_num_curr_pts);
+
+    for (size_t query = 0; query < _num_curr_pts; query++)
+    {
+        const Eigen::Vector2d point = _current_scan[query];
+        int idx = 0;
+        double min_dist_sq = (point - _reference_scan[0]).squaredNorm();
+
+        // check through all points in the reference scan
+        for (size_t match = 1; match < _reference_scan.size(); match++)
+        {
+            // squared norm is enough to indicate magnitude of distance without sqrt operation
+            // small gainz are actually big gainz
+            const double dist_sq = (point - _reference_scan[match]).squaredNorm();
+
+            // update min dist if better found
+            if (dist_sq < min_dist_sq) {
+                min_dist_sq = dist_sq;
+                idx = static_cast<int>(match);
+            }
+        }
+        _correspondences.emplace_back(idx);
+    }
+};

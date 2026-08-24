@@ -468,6 +468,12 @@ private:
         {
             publishMapToOdom(tf.header.stamp);
         }
+
+        // Publish map -> odom on every odometry message so the correction stays
+        // fresh in the tf buffer (dynamic transforms are not latched). Between
+        // keyframes the value is constant, so the robot simply follows wheel
+        // odometry; on a new keyframe it jumps to the latest SLAM pose.
+        publishMapToOdom(tf.header.stamp);
     }
 
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;

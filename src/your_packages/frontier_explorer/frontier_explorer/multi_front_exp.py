@@ -30,7 +30,7 @@ from frontier_explorer.utils import (
 
 class MultiRobotFrontier(Node):
     def __init__(self):
-        super().__init__('frontier_explorer')
+        super().__init__('mr_frontier_explorer')
 
         """PARAMETERS"""
 
@@ -47,7 +47,7 @@ class MultiRobotFrontier(Node):
         self.declare_parameter('map_topic',         '/map')
         self.declare_parameter('action_name',       'navigate_to_pose')
         self.declare_parameter('goal_frame',        'map')
-        self.declare_parameter('base_frame',        'base_link')
+        # self.declare_parameter('base_frame',        'base_link')
         self.declare_parameter('min_goal_distance', 0.50)
         self.declare_parameter('map_save_path',     '')
 
@@ -57,7 +57,12 @@ class MultiRobotFrontier(Node):
         self._min_size      = self.get_parameter('min_frontier_size').value
         self._revisit_r     = self.get_parameter('revisit_radius').value
         self._goal_frame    = self.get_parameter('goal_frame').value
-        self._base_frame    = self.get_parameter('base_frame').value
+        # self._base_frame    = self.get_parameter('base_frame').value
+        self._base_frames = [
+            'TT_robot0/base_link',
+            'TT_robot1/base_link',
+            'TT_robot2/base_link',
+        ]  # multi robot case
         self._min_goal_dist = self.get_parameter('min_goal_distance').value
         self._map_save_path = self.get_parameter('map_save_path').value.strip()
         map_topic           = self.get_parameter('map_topic').value

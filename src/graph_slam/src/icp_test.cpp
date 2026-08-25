@@ -5,40 +5,16 @@
 #include <numeric>
 
 #include "graph_slam/icp.hpp"
+#include "graph_slam/utils.hpp"
 #include "Eigen/Dense"
+
+using namespace graph_slam::utils;
 
 /*
     TODO Pt2Plane ICP
     TODO Plane2Plane ICP
     TODO Robust LS ICP
 */
-
-/**
- * print eigen vector like numpy arrays
-**/
-void print_eigen(const Eigen::Vector2d& vec) {
-    std::cout << "[" << vec.x() << "," << vec.y() << "]\n";
-}
-
-/**
- * print eigen matrix like numpy arrays
-**/
-void print_eigen(const Eigen::Matrix2d& mat) {
-    std::cout << "["
-              << mat(0, 0) << " " << mat(0, 1) << "]\n["
-              << mat(1, 0) << " " << mat(1, 1)
-              << "]\n";
-}
-
-/**
- * print scans (vector of points) like numpy arrays
-**/
-void print_scan(const std::vector<Eigen::Vector2d>& scan) {
-    for (const Eigen::Vector2d &point : scan)
-    {
-        print_eigen(point);
-    }
-}
 
 int main() {
     std::cout << "Testing ICP modes\n\n";
@@ -48,6 +24,7 @@ int main() {
     */
 
     // scan vector of 30 entries
+    // using the same data from Igor B.'s notebook
     std::vector<Eigen::Vector2d> scan(30);
     for (size_t i = 0; i < scan.size(); i++)
     {
@@ -82,10 +59,8 @@ int main() {
     // print_scan(moved);
     
     /*
-        Point to Point ICP Config
+        Point to Point SVD ICP
     */
-
-    // std::shared_ptr<std::vector<Eigen::Vector2d>> scan_ptr = std::make_shared<std::vector<Eigen::Vector2d>> (scan);
 
     const int max_iters = 50;
     const double error_threshold = 1e-8;
@@ -96,15 +71,10 @@ int main() {
     pt2pt_icp.set_reference_scan(scan);
     graph_slam::icp::ICPResult pt2pt_result = pt2pt_icp.register_scan(moved);
 
-    std::cout << "\nResult after " << pt2pt_result.iterations << " iterations:\n" 
-    << "Error: " << pt2pt_result.error << ", \n\nrotation matrix:\n";
-    print_eigen(pt2pt_result.R);
-    std::cout << "\ntranslation vector:\n";
-    print_eigen(pt2pt_result.t);
-    std::cout << "\n";
+    graph_slam::utils::print_ICP_Result(pt2pt_result);
 
     /*
-        Point to Point Least Squares ICP Config
+        Point to Point Least Squares ICP
     */
 
     graph_slam::icp::Pt2Pt_LS pt2pt_ls_mode;
@@ -114,12 +84,7 @@ int main() {
     pt2pt_ls_icp.set_reference_scan(scan);
     graph_slam::icp::ICPResult pt2pt_ls_result = pt2pt_ls_icp.register_scan(moved);
 
-    std::cout << "\nResult after " << pt2pt_ls_result.iterations << " iterations:\n" 
-    << "Error: " << pt2pt_ls_result.error << ", \n\nrotation matrix:\n";
-    print_eigen(pt2pt_ls_result.R);
-    std::cout << "\ntranslation vector:\n";
-    print_eigen(pt2pt_ls_result.t);
-    std::cout << "\n";
+    graph_slam::utils::print_ICP_Result(pt2pt_ls_result);
 
     return 0;
 }

@@ -18,6 +18,9 @@ find_package(Eigen3 REQUIRED)
 
 set(CMAKE_CXX_STANDARD 17)
 
+# compile commands for intellisense
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+
 # ICP library
 add_library(icp STATIC src/icp.cpp)
 target_include_directories(icp PUBLIC
@@ -51,11 +54,19 @@ target_link_libraries(icp_scan_matcher_node icp motion_model graph_slam ${tf2_ro
     ${nav_msgs_TARGETS}
     ${geometry_msgs_TARGETS})
 
+# utils library
+add_library(utils STATIC src/utils.cpp)
+target_include_directories(utils PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(utils PUBLIC Eigen3::Eigen icp)
+
 # test for icp
 add_executable(icp_test)
 target_sources(icp_test PRIVATE src/icp_test.cpp)
 target_compile_features(icp_test PRIVATE cxx_std_17)
-target_link_libraries(icp_test PRIVATE icp)
+target_link_libraries(icp_test PRIVATE icp utils)
 
 # Install targets
 install(TARGETS

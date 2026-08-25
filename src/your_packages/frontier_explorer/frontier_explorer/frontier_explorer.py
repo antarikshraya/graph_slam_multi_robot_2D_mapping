@@ -34,9 +34,7 @@ class FrontierExplorer(Node):
     def __init__(self):
         super().__init__('frontier_explorer')
 
-        # ------------------------------------------------------------------
-        # Parameters
-        # ------------------------------------------------------------------
+        """PARAMETERS"""
 
         # Add test mode parameter
         self.declare_parameter('test_mode', False)  # Set to True to skip Nav2
@@ -68,15 +66,11 @@ class FrontierExplorer(Node):
         action_name         = self.get_parameter('action_name').value
         poll_period         = self.get_parameter('poll_period').value
 
-        # ------------------------------------------------------------------
-        # TF buffer for robot pose lookup
-        # ------------------------------------------------------------------
+        """TF BUFFER"""
         self._tf_buffer   = tf2_ros.Buffer(node=self)
         self._tf_listener = tf2_ros.TransformListener(self._tf_buffer, self)
 
-        # ------------------------------------------------------------------
-        # State
-        # ------------------------------------------------------------------
+        """STATE VARIABLES"""
         self._map: OccupancyGrid | None = None
         self._navigating = False
         self._visited: list[tuple[float, float]] = []
@@ -85,9 +79,7 @@ class FrontierExplorer(Node):
         self._iteration = 0
         self._map_saved = False
 
-        # ------------------------------------------------------------------
-        # ROS interfaces
-        # ------------------------------------------------------------------
+        """ACTION CLIENT AND SUBSCRIPTION"""
         self._nav_client = ActionClient(self, NavigateToPose, action_name)
         self._map_sub = self.create_subscription(
             OccupancyGrid, map_topic, self._map_callback, 1)
@@ -102,9 +94,7 @@ class FrontierExplorer(Node):
 
         self.create_timer(poll_period, self._explore)
 
-    # ------------------------------------------------------------------
-    # Publish goal marker on Rviz for verification
-    # ------------------------------------------------------------------
+    """RVIZ GOAL"""
     def _publish_goal_marker(self, x: float, y: float):
         marker = Marker()
         marker.header.frame_id = self._goal_frame
@@ -129,15 +119,10 @@ class FrontierExplorer(Node):
         self._marker_pub.publish(marker)
 
 
-    # ------------------------------------------------------------------
-    # Map callback
-    # ------------------------------------------------------------------
     def _map_callback(self, msg: OccupancyGrid):
         self._map = msg
 
-    # ------------------------------------------------------------------
-    # Main exploration loop
-    # ------------------------------------------------------------------
+
     def _explore(self):
         if self._map is None or self._navigating:
             return
@@ -177,9 +162,6 @@ class FrontierExplorer(Node):
         self._publish_goal_marker(*goal)
         self._send_goal(*goal)
 
-    # ------------------------------------------------------------------
-    # Map saving and shutdown
-    # ------------------------------------------------------------------
     def _finish_exploration(self):
         if self._map_save_path:
             self.get_logger().info(f'Final map save to {self._map_save_path} ...')
@@ -197,9 +179,7 @@ class FrontierExplorer(Node):
         self.get_logger().info('Shutting down explorer.')
         raise SystemExit(0)
     
-    # ------------------------------------------------------------------
-    # Frontier detection
-    # ------------------------------------------------------------------
+    
     def _find_frontiers(self) -> list[tuple[float, float]]:
         msg = self._map
         width, height = msg.info.width, msg.info.height
@@ -301,9 +281,7 @@ class FrontierExplorer(Node):
                 f'Waiting for TF {self._goal_frame} -> {self._base_frame}')
             return None
 
-    # ------------------------------------------------------------------
-    # Nav2 goal
-    # ------------------------------------------------------------------
+
     def _send_goal(self, x: float, y: float):
         self._navigating = True
         goal_msg = NavigateToPose.Goal()

@@ -1,4 +1,5 @@
 # IPB ROS2 Gazebo Simulation
+<<<<<<< HEAD
 ## Setup
 
 ### Git
@@ -102,6 +103,8 @@ https://www.reddit.com/r/tmux/comments/b9llk7/classic_cheatsheet_wallpaper_for_t
 ### Installing ROS2 Locally (Alternative When not Using Docker)
 While we recommend to use Docker with the provided image because it already has ROS2 pre-installed, you can also install ROS2 locally on your machine following the installation instructions [here](https://docs.ros.org/en/jazzy/Installation.html) and then run everything outside Docker.
 
+=======
+>>>>>>> gitlab/frontier
 
 ## ROS2 Workspace Setup
 
@@ -113,8 +116,8 @@ Now that you have ROS2 available (either through Docker or locally), you can set
 ros2_masterproject/
  ├── src/
  │    ├── ipb_ros2_sim/
- │    ├── gazebo_ros_actor_plugin/
- │    ├── your_packages/
+ │    ├── graph_slam/
+ │    ├── navigator/
  │
  ├── build/
  ├── install/
@@ -125,21 +128,6 @@ ros2_masterproject/
  ├── .gitattributes
  ├── .gitignore
 ```
-
-### Creating Your own Packages
-As noted in the structure above, you should put your own packages for the tasks you work on into a folder on the same level as the simulation in `ipb_ros2_sim`. **The folder** `your_packages` **should be its own Git repository, which is created by you.** The repository can then contain multiple ROS2 packages, e.g., like this
-
-```
-your_packages/
- ├── localization/
- ├── planning/
- ├── control/
- ├── ...
-```
-which you implement yourself to solve the task of your project. Git works well with repositories that are inside another repository, you just need to ensure that you are in the correct folder (either `ros2_masterproject` or `your_packages`), depending on to which repository you want to commit or fetch changes.
-
-**Note:**
-When making changes to the code, you can modify it outside the Docker container. We generally recommend [VSCode](https://code.visualstudio.com/) as an editor.
 
 ### Build and Source Packages 
 
@@ -162,17 +150,19 @@ source install/local_setup.bash
 ```
 This assumes you use Bash (default on Ubuntu), such that the ending here is `.bash` instead of `.zsh` as in the instructions for the Docker container, which uses Z shell instead. More details you can find in the [ROS2 environment setup](#ros2-environment-setup).
 
-
-
 ## ROS2 Environment Setup
 There are a few thing to know regarding the environment of your shell when working with ROS2.
 
-### Bash vs Zsh
-In the Docker container we use zsh instead of bash, while bash is the default on Ubuntu. When you follow tutorials from the [ROS2 documentation](https://docs.ros.org/en/jazzy/Tutorials/Beginner-CLI-Tools/Configuring-ROS2-Environment.html#source-the-setup-files) ensure that you use the file ending `.zsh` instead of `.bash`, and `~/.zshrc` instead of `~/.bashrc`.
+For convenience we have created aliases inside the docker container
 
-### Environment Variables
-You have to set environment variables everytime again when opening a new shell. To automatically set them when creating a new shell, you can set them in the `~/.zshrc` (when using zsh in the docker container) or the `~/.bashrc` (default on Ubuntu). Note, that for the docker container you have to define variables in the file in [docker/zsh.rc](docker/zsh.rc), which defines the `~/.zshrc` inside the docker container.
-
+This basically sources the environment similar to everything mentioned below
+```console
+set_sour
+```
+To run source and run zenoh at once
+```console
+zenoh
+```
 
 ### ROS Setup Files
 Whenever launching any ROS applications, you need to first source the setup files:
@@ -220,12 +210,15 @@ Some of the steps before are already added in the [docker/zsh.rc](docker/zsh.rc)
 
 ## Simulation
 
-To start the simulation:
-
-```bash
-ros2 launch ipb_ros2_sim all.launch.py
+### Multi-Robot Simulations (Only for some projects)
+Define multiple robot entries in the simulation configuration file. 
+To launch a multi-robot simulation:
+```console
+ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
 ```
-
+| Argument      | Default | Description |
+|---------------|---------|-------------|
+| `max_robot_count`  | `1` | Sets the maximal number of defined robots in the simulation without needing to rebuild - enabling multi-robot scnearios. |
 
 ### Optional Launch Arguments
 Depending on your needs, consider providing the following configuration parameters when launching the simulation:
@@ -263,54 +256,12 @@ ros2 run teleop_twist_keyboard teleop_twist_keyboard \
   -r cmd_vel:=/<namespace_from_sim_config>/cmd_vel
 ```
 
-### Multi-Robot Simulations (Only for some projects)
-Define multiple robot entries in the simulation configuration file. 
-To launch a multi-robot simulation:
+A launch file in the navigator package can also be used to control 2 robots using two playstation controllers
 ```console
-ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
-```
-| Argument      | Default | Description |
-|---------------|---------|-------------|
-| `max_robot_count`  | `1` | Sets the maximal number of defined robots in the simulation without needing to rebuild - enabling multi-robot scnearios. |
-
-### Actors (Only for some projects)
-
-Support for actors requires an additional Gazebo plugin:
-https://github.com/blackcoffeerobotics/gazebo-ros-actor-plugin
-
-```console
-# install, build and source package
-cd ~/ros_ws/src/ros2_masterproject/src/ 
-git clone https://github.com/blackcoffeerobotics/gazebo-ros-actor-plugin.git
-cd ~/ros_ws && colcon build --symlink-install
-source install/setup.bash
-```
-In the simulation config define the following under `actors`
-
-| Parameter     | Description |
-|--------------|-------------|
-| `id` | Unique identifier of the actor. |
-| `model_type` | Actor model type (e.g., `female`, `male`). |
-| `path_node` | Launches node if defined (e.g., `actor_path_publisher`). |
-| `init_pose` | Initial pose of the actor in the simulation (`x`, `y`, `z`, `theta`). |
-
-Actors can be launched after the simulation has been launched:
-```console
-ros2 launch ipb_ros2_sim actor.launch.py sim_config:=indoor_actors max_actor_count:=1 
+ros2 launch navigator teleop_with_joy_launch.py
 ```
 
-| Argument      | Default | Description |
-|---------------|---------|-------------|
-| `max_actor_count`  | `1` | Sets the maximal number of defined actors in the simulation without needing to rebuild |
+## MULTIROBOT SLAM ARCHITECTURE
 
-
-
-
-### Aruco-Based Localization
-The .csv files with the global coordinates of the Aruco tags can be found here:
-src/ipb_ros2_sim/world/office_world/models/aruco_marker_grid/textures/aruco_marker_corners_world.csv
-src/ipb_ros2_sim/world/agri_world/models/aruco_marker_grid/textures/aruco_marker_corners_world.csv
-
-
-## Issues
-If you encounter any issues you cannot solve by yourself and with a bit of googling, please open an issue at: [https://gitlab.igg.uni-bonn.de/students/moro-master-projects-2026-ipb/ros2_masterproject/-/issues](https://gitlab.igg.uni-bonn.de/students/moro-master-projects-2026-ipb/ros2_masterproject/-/issues)
+### Architecture Diagram
+![Main Architecture](./resources/architecture/Multi%20Robot%20Graph%20SLAM.drawio.png "Main Architecture")

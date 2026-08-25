@@ -25,3 +25,9 @@ uv.lock
 
 # actor plugin:
 gazebo-ros-actor-plugin/
+
+# docker zsh history
+docker/docker_zsh_history.txt
+
+#vscode
+.vscode/

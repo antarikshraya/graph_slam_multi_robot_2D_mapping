@@ -16,7 +16,7 @@ lidar_2d:
   range:
     min: 0.1     # meters
     max: 50.0        # meters
-  update_rate: 10.0     # Hz
+  update_rate: 20.0     # Hz
   samples: 1024  # number of points per scan
   noise:
     mean: 0.0

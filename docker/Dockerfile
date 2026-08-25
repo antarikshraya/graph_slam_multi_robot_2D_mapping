@@ -69,6 +69,8 @@ RUN sudo sh -c "$(curl -L https://raw.githubusercontent.com/balancedscorpion/zsh
   -p https://github.com/zsh-users/zsh-autosuggestions \
   -p https://github.com/zsh-users/zsh-completions
 
+RUN pip install scikit-learn scipy
+
 RUN sudo chsh -s $(which zsh) ${UNAME}
 ENV SHELL=/usr/bin/zsh
 SHELL ["/bin/zsh", "-lc"]

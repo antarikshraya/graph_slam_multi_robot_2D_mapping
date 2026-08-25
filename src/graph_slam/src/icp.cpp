@@ -271,52 +271,79 @@ ICPResult Pt2Plane::estimate_transform() {
     return incremental;
 };
 
-// FIXME SVD -> LS
+Eigen::Matrix2d ICP_Mode::dR_mat(const double angle) {
+    Eigen::Matrix2d dr;
+    dr << -sin(angle), -cos(angle), cos(angle), -sin(angle);
+    return dr;
+}
+
+Eigen::Matrix2d ICP_Mode::R_mat(const double angle) {
+    Eigen::Matrix2d R;
+    R << cos(angle), -sin(angle), sin(angle), cos(angle);
+    return R;
+}
+
+Eigen::MatrixXd ICP_Mode::Jacobian(const Eigen::Vector2d& point) {
+    // rotation derivative
+    const Eigen::Matrix2d dR = dR_mat(0);
+    const Eigen::Vector2d R_pi = dR * point;
+    // 2x3 Jacobian
+    Eigen::MatrixXd J(2, 3);
+    J << 1, 0, R_pi.x(), 0, 1, R_pi.y();
+    return J;
+}
+
+void Pt2Pt_LS::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
+    ICP_Mode::prepare_for_next_scan(scan);
+    // reset params
+    _params = Eigen::Vector3d::Zero();
+}
+
 ICPResult Pt2Pt_LS::estimate_transform() {
-// Centroids
 
-    const Eigen::Vector2d ref_centroid = compute_centroid(_reference_scan);
-    const Eigen::Vector2d curr_centroid = compute_centroid(_current_scan);
+    Eigen::Matrix3d H = Eigen::Matrix3d::Zero();   // Hessian Matrix
+    Eigen::Vector3d g = Eigen::Vector3d::Zero();   // gradient vector
+    double chi = 0.0;                              // error_squared
 
-    // Covariance
-    Eigen::Matrix2d H = Eigen::Matrix2d::Zero();
-    for (size_t i = 0; i < _num_curr_pts; ++i) {
-        const Eigen::Vector2d x = _current_scan[i] - curr_centroid;
-        const Eigen::Vector2d y = _reference_scan[_correspondences[i]] - ref_centroid;
+    // Main Gauss Newton step
 
-        H += x * y.transpose();
-    }
-
-    // SVD(H) = U * D * V.t
-    const Eigen::JacobiSVD<Eigen::Matrix2d> svd(H, Eigen::ComputeFullU | Eigen::ComputeFullV);
-    const Eigen::Matrix2d U = svd.matrixU();
-    const Eigen::Matrix2d V = svd.matrixV();
-
-    // reflection correction
-    Eigen::Matrix2d D = Eigen::Matrix2d::Identity();
-
-    // was getting det -1, so this is just here to fix the final R
-    if ((V * U.transpose()).determinant() < 0.0)
+    for (size_t i = 0; i < _num_curr_pts; i++)
     {
-        D(1, 1) = -1.0;
+        const Eigen::Vector2d point = _current_scan[i];
+        const Eigen::Vector2d query = _reference_scan[_correspondences[i]];
+
+        // error update
+        Eigen::Vector2d e = _R * point + _t - query;
+
+        // instantaneous J
+        const Eigen::MatrixXd J = Jacobian(point);
+        const Eigen::MatrixXd Jt = J.transpose();
+
+        // update hessian
+        H += Jt * J;
+        // update gradient
+        g += Jt * e;
+        // update chi
+        chi += e.transpose() * e;
     }
 
-    // Rotation: V * U.t
-    const Eigen::Matrix2d R = V * D * U.transpose();
+    // H * dx = -g -> dx = H^-1 * -g
+    const Eigen::Vector3d dx = H.bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(-g);
+    // increment estimate
+    _params += dx;
 
-    // Translation: y0 - R * x0
-    const Eigen::Vector2d t = ref_centroid - R * curr_centroid;
+    // normalise angle
+    _params(2) = atan2(sin(_params(2)), cos(_params(2)));
 
-    // Error update
-    double error = 0.0;
+    // update R incrementally
+    _R = R_mat(_params(2));
+    // update t incrementally
+    _t = {_params(0), _params(1)};
 
-    for (size_t i = 0; i < _num_curr_pts; ++i) {
-        Eigen::Vector2d transformed = R * _current_scan[i] + t;
-        error += (transformed - _reference_scan[_correspondences[i]]).squaredNorm();
-    }
-    error = std::sqrt(error / _num_curr_pts);
-
-    const ICPResult incremental{R, t, error, _result.iterations + 1};
+    // rms error
+    chi = std::sqrt(chi / _num_curr_pts);
+    
+    const ICPResult incremental{_R, _t, chi, _result.iterations + 1};
     return incremental;
 }
 

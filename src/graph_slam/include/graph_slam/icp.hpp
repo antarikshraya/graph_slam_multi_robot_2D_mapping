@@ -84,6 +84,25 @@ namespace graph_slam::icp {
              * @returns final ICP result
             **/
             ICPResult result() const;
+
+            /**
+             * The derivative of a rotation matrix
+             * @param angle in radian
+             * @returns `dR`: [[-s, -c], [c, -s]]
+            **/
+            Eigen::Matrix2d dR_mat(const double angle);
+
+            /**
+             * Rotation matrix from an angle
+             * @param angle in radian
+             * @returns `R`: [[c, -s], [s, c]]
+            **/
+            Eigen::Matrix2d R_mat(const double angle);
+
+            /**
+             * 2x3 Jacobian for params `x, y, theta`
+            **/
+            Eigen::MatrixXd Jacobian(const Eigen::Vector2d& point);
     };
 
     class Pt2Pt : public ICP_Mode {
@@ -99,6 +118,11 @@ namespace graph_slam::icp {
 
     class Pt2Pt_LS : public ICP_Mode {
         private:
+            Eigen::Vector3d _params = Eigen::Vector3d::Zero();      // parameters to estimate: `[x, y, theta]`
+
+            Eigen::Matrix2d _R = Eigen::Matrix2d::Zero();           // incremental rotation matrix            
+            
+            Eigen::Vector2d _t = Eigen::Vector2d::Zero();           // incremental translation vector
 
         public:
             /**
@@ -106,6 +130,12 @@ namespace graph_slam::icp {
              * @returns incremental `ICPResult` of current iteration 
             **/
             ICPResult estimate_transform() override;
+
+            /**
+             * Updates Reference and Query scans using provided scan. Resets internal state and flags
+             * @param scan current scan
+            **/
+            void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) override;
     };
 
     class Pt2Plane : public ICP_Mode {

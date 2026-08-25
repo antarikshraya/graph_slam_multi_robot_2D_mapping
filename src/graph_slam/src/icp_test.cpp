@@ -89,18 +89,36 @@ int main() {
 
     const int max_iters = 50;
     const double error_threshold = 1e-8;
-    graph_slam::icp::Pt2Pt mode;
-    graph_slam::icp::ICP icp_object(mode, max_iters, error_threshold);
+    graph_slam::icp::Pt2Pt pt2pt_mode;
+    graph_slam::icp::ICP pt2pt_icp(pt2pt_mode, max_iters, error_threshold);
 
     std::cout << "\n1. Point to Point ICP\n";
-    icp_object.set_reference_scan(scan);
-    const graph_slam::icp::ICPResult result = icp_object.register_scan(moved);
+    pt2pt_icp.set_reference_scan(scan);
+    graph_slam::icp::ICPResult pt2pt_result = pt2pt_icp.register_scan(moved);
 
-    std::cout << "\nResult after " << result.iterations << " iterations:\n" 
-    << "Error: " << result.error << ", \n\nrotation matrix:\n";
-    print_eigen(result.R);
+    std::cout << "\nResult after " << pt2pt_result.iterations << " iterations:\n" 
+    << "Error: " << pt2pt_result.error << ", \n\nrotation matrix:\n";
+    print_eigen(pt2pt_result.R);
     std::cout << "\ntranslation vector:\n";
-    print_eigen(result.t);
+    print_eigen(pt2pt_result.t);
+    std::cout << "\n";
+
+    /*
+        Point to Point Least Squares ICP Config
+    */
+
+    graph_slam::icp::Pt2Pt_LS pt2pt_ls_mode;
+    graph_slam::icp::ICP pt2pt_ls_icp(pt2pt_ls_mode, max_iters, error_threshold);
+
+    std::cout << "\n2. Point to Point Least Squares ICP\n";
+    pt2pt_ls_icp.set_reference_scan(scan);
+    graph_slam::icp::ICPResult pt2pt_ls_result = pt2pt_ls_icp.register_scan(moved);
+
+    std::cout << "\nResult after " << pt2pt_ls_result.iterations << " iterations:\n" 
+    << "Error: " << pt2pt_ls_result.error << ", \n\nrotation matrix:\n";
+    print_eigen(pt2pt_ls_result.R);
+    std::cout << "\ntranslation vector:\n";
+    print_eigen(pt2pt_ls_result.t);
     std::cout << "\n";
 
     return 0;

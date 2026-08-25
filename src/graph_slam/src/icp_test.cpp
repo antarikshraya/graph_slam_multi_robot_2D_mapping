@@ -38,13 +38,13 @@ int main() {
     Eigen::Matrix2d R_true;
     R_true << cos(angle), -sin(angle), sin(angle), cos(angle);
 
-    std::cout << "Test Data transformed by the following:\n\nrotation matrix:\n";
+    std::cout << "Test Data transformed by the following:\n\nRotation Matrix:\n";
     print_eigen(R_true);
 
     Eigen::Vector2d t_true;
     t_true << -2, 5;
 
-    std::cout << "\ntranslation vector:\n";
+    std::cout << "Translation Vector:\n";
     print_eigen(t_true);
 
     std::vector<Eigen::Vector2d> moved(30);
@@ -67,7 +67,7 @@ int main() {
     graph_slam::icp::Pt2Pt pt2pt_mode;
     graph_slam::icp::ICP pt2pt_icp(pt2pt_mode, max_iters, error_threshold);
 
-    std::cout << "\n1. Point to Point ICP\n";
+    std::cout << "1. Point to Point ICP\n";
     pt2pt_icp.set_reference_scan(scan);
     graph_slam::icp::ICPResult pt2pt_result = pt2pt_icp.register_scan(moved);
 
@@ -80,7 +80,7 @@ int main() {
     graph_slam::icp::Pt2Pt_LS pt2pt_ls_mode;
     graph_slam::icp::ICP pt2pt_ls_icp(pt2pt_ls_mode, max_iters, error_threshold);
 
-    std::cout << "\n2. Point to Point Least Squares ICP\n";
+    std::cout << "2. Point to Point Least Squares ICP\n";
     pt2pt_ls_icp.set_reference_scan(scan);
     graph_slam::icp::ICPResult pt2pt_ls_result = pt2pt_ls_icp.register_scan(moved);
 

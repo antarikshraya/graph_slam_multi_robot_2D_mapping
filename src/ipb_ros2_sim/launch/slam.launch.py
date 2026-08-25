@@ -63,7 +63,7 @@ def generate_launch_description():
                 'do_loop_closing': False,
                 'resolution': 0.05,
                 'max_laser_range': 20.0,
-                'map_update_interval': 2.0,
+                'map_update_interval': 0.5,
                 'transform_publish_period': 0.02,
                 'transform_timeout': 0.2,
                 'tf_buffer_duration': 30.0,
@@ -191,11 +191,20 @@ def generate_launch_description():
 
     for name, (x, y, theta) in robot_spawn_poses.items():
         nodes.append(Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        name=f'map_to_{name}_map',
-        arguments=[str(x), str(y), '0', str(theta), '0', '0', 'map', f'{name}/map'],
-        output='screen',
-    ))
+            package='tf2_ros',
+            executable='static_transform_publisher',
+            name=f'map_to_{name}_map',
+            arguments=[
+                '--x', str(x),
+                '--y', str(y),
+                '--z', '0',
+                '--yaw', str(theta),
+                '--pitch', '0',
+                '--roll', '0',
+                '--frame-id', 'map',
+                '--child-frame-id', f'{name}/map',
+            ],
+            output='screen',
+        ))
 
     return LaunchDescription([all_launch] + nodes)

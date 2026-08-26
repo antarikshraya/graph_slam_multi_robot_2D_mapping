@@ -21,13 +21,21 @@ set(CMAKE_CXX_STANDARD 17)
 # compile commands for intellisense
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# kernels library
+add_library(kernels STATIC src/kernel.cpp)
+target_include_directories(kernels PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(kernels PUBLIC Eigen3::Eigen)
+
 # ICP library
 add_library(icp STATIC src/icp.cpp)
 target_include_directories(icp PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>
 )
-target_link_libraries(icp PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp ${nav_msgs_TARGETS} ${rclcpp_TARGETS})
+target_link_libraries(icp PUBLIC Eigen3::Eigen kernels yaml-cpp::yaml-cpp ${nav_msgs_TARGETS} ${rclcpp_TARGETS})
 # ament_target_dependencies(icp rclcpp)
 
 # Motion Model library

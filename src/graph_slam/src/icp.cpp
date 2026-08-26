@@ -7,7 +7,6 @@
 
 /*
 TODO plane 2 plane ICP
-TODO robust kernel weighting
 */
 
 using namespace graph_slam::icp;
@@ -299,6 +298,10 @@ void Pt2Pt_LS::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
     _params = Eigen::Vector3d::Zero();
 }
 
+void ICP_Mode::set_kernel(graph_slam::kernel::Kernel kernel) {
+    _kernel = kernel;
+}
+
 ICPResult Pt2Pt_LS::estimate_transform() {
 
     Eigen::Matrix3d H = Eigen::Matrix3d::Zero();   // Hessian Matrix
@@ -319,10 +322,13 @@ ICPResult Pt2Pt_LS::estimate_transform() {
         const Eigen::MatrixXd J = Jacobian(point);
         const Eigen::MatrixXd Jt = J.transpose();
 
+        // weighting factor
+        const double w = _kernel.weight(e.norm());
+
         // update hessian
-        H += Jt * J;
+        H += w * Jt * J;
         // update gradient
-        g += Jt * e;
+        g += w * Jt * e;
         // update chi
         chi += e.transpose() * e;
     }

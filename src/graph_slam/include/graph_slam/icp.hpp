@@ -6,6 +6,7 @@
 // #include "rclcpp/rclcpp.hpp"
 #include <Eigen/Core>
 #include <Eigen/Dense>
+#include "graph_slam/kernel.hpp"
 
 namespace graph_slam::icp {
 
@@ -22,6 +23,7 @@ namespace graph_slam::icp {
         int iterations = 0;     
     };
 
+    /* Selectable Mode for ICP */
     class ICP_Mode {
         protected:
             std::vector<Eigen::Vector2d> _reference_scan;               // scan for reference
@@ -36,7 +38,12 @@ namespace graph_slam::icp {
 
             ICPResult _result;                                          // stores result of ICP each time `register_scan` finishes iteration
 
+            graph_slam::kernel::Kernel _kernel;                         // kernel for error handling and outlier removal; default: `simple`
+    
         public:
+
+            void set_kernel(graph_slam::kernel::Kernel kernel);
+
             /**
              * Estimates rotation and translation to transform and align scan with reference scan
              * @returns incremental `ICPResult` of current iteration 
@@ -105,6 +112,7 @@ namespace graph_slam::icp {
             Eigen::MatrixXd Jacobian(const Eigen::Vector2d& point);
     };
 
+    /* Point to Point Correspondences with closed-form SVD solution */
     class Pt2Pt : public ICP_Mode {
         private:
 
@@ -116,6 +124,7 @@ namespace graph_slam::icp {
             ICPResult estimate_transform() override;
     };
 
+    /* Point to Point Correspondences with Least Squares-based solution */
     class Pt2Pt_LS : public ICP_Mode {
         private:
             Eigen::Vector3d _params = Eigen::Vector3d::Zero();      // parameters to estimate: `[x, y, theta]`
@@ -136,8 +145,9 @@ namespace graph_slam::icp {
              * @param scan current scan
             **/
             void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) override;
-    };
+        };
 
+    /* Point to Plane Correspondences with Least Squares-based solution */
     class Pt2Plane : public ICP_Mode {
         private:
             std::vector<int> _correspondences;                          // index of correspondences

@@ -1,3 +1,4 @@
+#pragma once
 #include "Eigen/Dense"
 
 namespace graph_slam::kernel
@@ -6,7 +7,7 @@ namespace graph_slam::kernel
      * Kernel for weighting errors; default: `simple`
     **/
     class Kernel {
-        private:
+        protected:
             double _kernel_tolerance = 100.0;   // tolerance for error weighting (currently used in: `Pt2Pt_LS`)
             
             double _error_weight = 1.0;         // weighting applied to error; default: `1.0`
@@ -30,6 +31,6 @@ namespace graph_slam::kernel
      * Weights error based on the Huber function.
     **/
     class Huber : public Kernel{
-
+        double weight(const double error) override;
     };   
 }

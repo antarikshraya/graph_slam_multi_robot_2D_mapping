@@ -42,7 +42,7 @@ namespace graph_slam::icp {
     
         public:
 
-            void set_kernel(graph_slam::kernel::Kernel kernel);
+            void set_kernel(graph_slam::kernel::Kernel& kernel);
 
             /**
              * Estimates rotation and translation to transform and align scan with reference scan

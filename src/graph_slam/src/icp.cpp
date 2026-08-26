@@ -298,7 +298,7 @@ void Pt2Pt_LS::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
     _params = Eigen::Vector3d::Zero();
 }
 
-void ICP_Mode::set_kernel(graph_slam::kernel::Kernel kernel) {
+void ICP_Mode::set_kernel(graph_slam::kernel::Kernel& kernel) {
     _kernel = kernel;
 }
 

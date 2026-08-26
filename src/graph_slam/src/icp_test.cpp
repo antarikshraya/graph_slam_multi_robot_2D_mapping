@@ -6,6 +6,7 @@
 
 #include "graph_slam/icp.hpp"
 #include "graph_slam/utils.hpp"
+#include "graph_slam/kernel.hpp"
 #include "Eigen/Dense"
 
 using namespace graph_slam::utils;
@@ -85,6 +86,22 @@ int main() {
     graph_slam::icp::ICPResult pt2pt_ls_result = pt2pt_ls_icp.register_scan(moved);
 
     graph_slam::utils::print_ICP_Result(pt2pt_ls_result);
+
+    /*
+        Point to Point Least Squares ICP with Huber Loss
+    */
+
+    graph_slam::icp::Pt2Pt_LS pt2pt_ls_mode_huber;
+    graph_slam::kernel::Kernel Huber;
+    Huber.set_threshold(10);
+    pt2pt_ls_mode_huber.set_kernel(Huber);
+    graph_slam::icp::ICP pt2pt_ls_huber_icp(pt2pt_ls_mode_huber, max_iters, error_threshold);
+
+    std::cout << "3. Point to Point Least Squares with Huber Loss ICP\n";
+    pt2pt_ls_huber_icp.set_reference_scan(scan);
+    graph_slam::icp::ICPResult pt2pt_ls_huber_result = pt2pt_ls_huber_icp.register_scan(moved);
+
+    graph_slam::utils::print_ICP_Result(pt2pt_ls_huber_result);
 
     return 0;
 }

@@ -21,7 +21,7 @@ namespace graph_slam::kernel
 
             /**
              * Weights error based on tolerance to reject outliers
-             * @param error vector
+             * @param error expected - actual
              * @returns `e` * `w`, if `e` < `tol`, else `0`
             **/
             virtual double weight(const double error);
@@ -30,7 +30,32 @@ namespace graph_slam::kernel
     /**
      * Weights error based on the Huber function.
     **/
-    class Huber : public Kernel{
+    class Huber : public Kernel {
+        /**
+         * Weights error based on the Huber function.
+         * @param error expected - actual
+         * @returns `e^2 / 2` if `e` < `tol`, else `d * (|e| - d/2)`
+        **/
         double weight(const double error) override;
-    };   
+    };
+
+    /**
+     * Smooth approximation of the Huber function.
+    **/
+    class Pseudo_Huber : public Kernel {
+        /**
+         * Smooth approximation of the Huber function.
+         * @param error expected - actual
+         * @returns `d^2 * (sqrt(1 + (e/d)^2) - 1)`
+        **/
+        double weight(const double error) override;
+    };
+
+    class Geman_McClure : public Kernel {
+        double weight(const double error) override;
+    };
+
+    class Welsch : public Kernel {
+        double weight(const double error) override;
+    };
 }

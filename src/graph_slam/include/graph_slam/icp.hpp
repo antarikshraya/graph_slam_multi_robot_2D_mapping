@@ -150,11 +150,15 @@ namespace graph_slam::icp {
     /* Point to Plane Correspondences with Least Squares-based solution */
     class Pt2Plane : public ICP_Mode {
         private:
-            std::vector<int> _correspondences;                          // index of correspondences
+            std::vector<Eigen::Vector2d> _normals;                  // normals of `reference_scan` at each index
 
-            std::vector<Eigen::Vector2d> _normals;                      // normals of `reference_scan` at each index
+            bool _normals_computed = false;                         // flag to check if normals have been computed already
 
-            bool _normals_computed = false;                             // flag to check if normals have been computed already
+            Eigen::Vector3d _params = Eigen::Vector3d::Zero();      // parameters to estimate: `[x, y, theta]`
+
+            Eigen::Matrix2d _R = Eigen::Matrix2d::Zero();           // incremental rotation matrix            
+            
+            Eigen::Vector2d _t = Eigen::Vector2d::Zero();           // incremental translation vector
 
             /**
              * computes normals for each point in the scan

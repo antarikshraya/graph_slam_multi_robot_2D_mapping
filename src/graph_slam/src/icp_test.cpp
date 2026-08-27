@@ -12,9 +12,7 @@
 using namespace graph_slam::utils;
 
 /*
-    TODO Pt2Plane ICP
     TODO Plane2Plane ICP
-    TODO Robust LS ICP
 */
 
 int main() {
@@ -102,6 +100,19 @@ int main() {
     graph_slam::icp::ICPResult pt2pt_ls_huber_result = pt2pt_ls_huber_icp.register_scan(moved);
 
     graph_slam::utils::print_ICP_Result(pt2pt_ls_huber_result);
+
+    /*
+        Point to Plane Least Squares ICP
+    */
+
+    graph_slam::icp::Pt2Plane pt2plane_mode;
+    graph_slam::icp::ICP pt2plane_icp(pt2plane_mode, max_iters, error_threshold);
+
+    std::cout << "4. Point to Plane Least Squares ICP\n";
+    pt2plane_icp.set_reference_scan(scan);
+    graph_slam::icp::ICPResult pt2plane_result = pt2plane_icp.register_scan(moved);
+
+    graph_slam::utils::print_ICP_Result(pt2plane_result);
 
     return 0;
 }

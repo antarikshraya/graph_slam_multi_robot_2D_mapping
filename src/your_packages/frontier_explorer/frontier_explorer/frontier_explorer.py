@@ -127,7 +127,7 @@ class FrontierExplorer(Node):
         if self._map is None or self._navigating:
             return
         
-        self.get_logger().info(  # 👈 add here
+        self.get_logger().info(
             f'Map origin: {self._map.info.origin.position.x:.2f}, '
             f'{self._map.info.origin.position.y:.2f}, '
             f'resolution: {self._map.info.resolution}'

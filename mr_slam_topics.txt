@@ -1,0 +1,41 @@
+When running a multi-robot sim, these are the topics we have access to and could work with.
+
+command:
+    ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+    ros2 topic list
+
+output:
+    /TT_robot0/cam_front/camera_info
+    /TT_robot0/cam_front/depth_image
+    /TT_robot0/cam_front/image_raw
+    /TT_robot0/cam_front/points
+    /TT_robot0/cam_up/camera_info
+    /TT_robot0/cam_up/image_raw
+    /TT_robot0/cmd_vel
+    /TT_robot0/imu
+    /TT_robot0/joint_states
+    /TT_robot0/lidar_2d
+    /TT_robot0/lidar_3d
+    /TT_robot0/odom_gt
+    /TT_robot0/robot_description
+    /TT_robot0/wheel_odom
+    
+    /TT_robot1/cam_front/camera_info
+    /TT_robot1/cam_front/depth_image
+    /TT_robot1/cam_front/image_raw
+    /TT_robot1/cam_front/points
+    /TT_robot1/cam_up/camera_info
+    /TT_robot1/cam_up/image_raw
+    /TT_robot1/cmd_vel
+    /TT_robot1/imu
+    /TT_robot1/joint_states
+    /TT_robot1/lidar_2d
+    /TT_robot1/lidar_3d
+    /TT_robot1/odom_gt
+    /TT_robot1/robot_description
+    /TT_robot1/wheel_odom
+    /clock
+    /parameter_events
+    /rosout
+    /tf
+    /tf_static

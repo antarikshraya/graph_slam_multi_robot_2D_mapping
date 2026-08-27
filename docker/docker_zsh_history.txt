@@ -1072,3 +1072,29 @@ ros2 lifecycle get /TT_robot2/slam_toolbox
 : 1787513607:0;exit
 : 1787645383:0;tmux
 : 1787645405:0;clear
+: 1787652698:0;tmux
+: 1787652718:0;unset $TMUX
+: 1787652734:0;unset TMUX
+: 1787652736:0;tmux
+: 1787652784:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787652803:0;exit
+: 1787653056:0;tmux
+: 1787653061:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787653067:0;exit
+: 1787653399:0;tmux 
+: 1787653403:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787653416:0;exit
+: 1787653453:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787653459:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787653525:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1787654015:0;eixt
+: 1787654016:0;exit
+: 1787671736:0;tmux
+: 1787671740:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787671744:0;clear
+: 1787671756:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787697135:0;exit

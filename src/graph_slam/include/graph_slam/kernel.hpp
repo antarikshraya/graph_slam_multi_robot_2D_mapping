@@ -4,14 +4,12 @@
 namespace graph_slam::kernel
 {
     /**
-     * Kernel for weighting errors; default: `simple`
+     * Kernel for weighting errors; default: `step`
     **/
     class Kernel {
         protected:
             double _kernel_param = 100.0;       // parameter for optimisation (different connotations in different methods)
             
-            double _error_weight = 1.0;         // weighting applied to error; default: `1.0`
-
         public:
             /**
              * Updates kernel threshold for weighting

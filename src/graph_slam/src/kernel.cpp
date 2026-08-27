@@ -10,7 +10,7 @@ void Kernel::set_param(const double new_param) {
 double Kernel::weight(const double error) {
     // simple kernel -> reject outliers
     if (error < _kernel_param) {
-        return _error_weight;
+        return 1.0;
     }
     return 0.0;
 };

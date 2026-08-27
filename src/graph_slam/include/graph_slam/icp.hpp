@@ -7,6 +7,7 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include "graph_slam/kernel.hpp"
+#include "graph_slam/utils.hpp"
 
 namespace graph_slam::icp {
 
@@ -42,6 +43,10 @@ namespace graph_slam::icp {
     
         public:
 
+            /**
+             * Set desired Kernel/ Loss for ICP
+             * @param kernel desired loss function; default: `step`
+            **/
             void set_kernel(graph_slam::kernel::Kernel& kernel);
 
             /**
@@ -197,6 +202,8 @@ namespace graph_slam::icp {
 
             ICP_Mode& _icp_mode;                                        // mode for ICP (pt2pt, pt2plane, or plane2plane (future))
             
+            bool _verbose = false;                                      // flag for verbose output
+
             /**
              * checks if current number of iteration is within permissible range
              * @param iterative result of current iteration
@@ -210,6 +217,12 @@ namespace graph_slam::icp {
              * @returns `true` if <= threshold, else `false`
             **/
             bool check_error_threshold(const ICPResult& iterative) const;
+
+            /**
+             * Change the verbose output flag
+             * @param flag 
+            **/
+            void set_verbose(bool flag);
             
         public:
 

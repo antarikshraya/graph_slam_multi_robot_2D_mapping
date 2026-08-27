@@ -121,6 +121,10 @@ ICPResult ICP_Mode::result() const {
     return _result;
 }
 
+void ICP::set_verbose(bool flag) {
+    _verbose = flag;
+};
+
 ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
     // update reference and query
     _icp_mode.prepare_for_next_scan(scan);
@@ -139,6 +143,11 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
 
         // transform scan
         _icp_mode.transform_scan(iterative_result);
+
+        // log iterative result
+        if (_verbose) {
+            graph_slam::utils::print_ICP_Result(iterative_result);
+        }
 
         // std::cout << "\niter: " << iterative_result.iterations <<
         // "\nR: " << iterative_result.R << "\nt:" << iterative_result.t;

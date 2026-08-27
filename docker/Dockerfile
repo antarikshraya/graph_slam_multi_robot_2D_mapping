@@ -70,6 +70,7 @@ RUN sudo sh -c "$(curl -L https://raw.githubusercontent.com/balancedscorpion/zsh
   -p https://github.com/zsh-users/zsh-completions
 
 RUN pip install scikit-learn scipy
+RUN sudo apt install ros-jazzy-slam-toolbox
 
 RUN sudo chsh -s $(which zsh) ${UNAME}
 ENV SHELL=/usr/bin/zsh

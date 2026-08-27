@@ -93,7 +93,7 @@ int main() {
 
     graph_slam::icp::Pt2Pt_LS pt2pt_ls_mode_huber;
     graph_slam::kernel::Kernel Huber;
-    Huber.set_threshold(10);
+    Huber.set_param(10);
     pt2pt_ls_mode_huber.set_kernel(Huber);
     graph_slam::icp::ICP pt2pt_ls_huber_icp(pt2pt_ls_mode_huber, max_iters, error_threshold);
 

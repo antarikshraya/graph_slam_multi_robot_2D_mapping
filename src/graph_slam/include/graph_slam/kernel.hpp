@@ -8,16 +8,16 @@ namespace graph_slam::kernel
     **/
     class Kernel {
         protected:
-            double _kernel_tolerance = 100.0;   // tolerance for error weighting (currently used in: `Pt2Pt_LS`)
+            double _kernel_param = 100.0;       // parameter for optimisation (different connotations in different methods)
             
             double _error_weight = 1.0;         // weighting applied to error; default: `1.0`
 
         public:
             /**
              * Updates kernel threshold for weighting
-             * @param tolerance value beyond which error is truncated; default: `100.0`
+             * @param new_param value to be assigned to the kernel param; default: `100.0`
             **/
-            void set_threshold(const double tolerance);
+            void set_param(const double new_param);
 
             /**
              * Weights error based on tolerance to reject outliers
@@ -51,11 +51,39 @@ namespace graph_slam::kernel
         double weight(const double error) override;
     };
 
+    /**
+     * Weights error based on the Geman-McClure function.
+    **/
     class Geman_McClure : public Kernel {
+        /**
+         * Weights error based on the Geman-McClure function.
+         * @param error expected - actual
+         * @returns `((e ^ 2) / 2) / (1 + e ^ 2)`
+        **/
         double weight(const double error) override;
     };
 
+    /**
+     * Weights error based on the Welsch function.
+    **/
     class Welsch : public Kernel {
+        /**
+         * Weights error based on the Welsch function.
+         * @param error expected - actual
+         * @returns `c^2 / 2 * [1 - e^(-(x/c)^2)]`
+        **/
+        double weight(const double error) override;
+    };
+
+    /**
+     * Weights error based on the Cauchy function.
+    **/
+    class Cauchy : public Kernel {
+        /**
+         * Weights error based on the Cauchy function.
+         * @param error expected - actual
+         * @returns `c^2 / 2 * log(1+(x/c)^2)`
+        **/
         double weight(const double error) override;
     };
 }

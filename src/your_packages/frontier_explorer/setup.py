@@ -30,6 +30,7 @@ setup(
     entry_points={
         'console_scripts': [
             'frontier_explorer=frontier_explorer.frontier_explorer:main',
+            'multi_front_exp=frontier_explorer.multi_front_exp:main'
         ],
     },
 )

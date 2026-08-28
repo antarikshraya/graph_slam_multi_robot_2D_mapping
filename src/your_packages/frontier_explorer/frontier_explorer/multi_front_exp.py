@@ -202,6 +202,44 @@ class MultiRobotFrontier(Node):
 
         self._marker_pub.publish(marker)
 
+
+    def _publish_robot_marker(self, robot_id):
+        pose = self._robot_position(robot_id)
+
+        if pose is None:
+            return
+
+        marker = Marker()
+        marker.header.frame_id = self._goal_frame
+        marker.header.stamp = self.get_clock().now().to_msg()
+
+        marker.ns = 'robot_pose'
+        marker.id = robot_id
+
+        marker.type = Marker.CYLINDER
+        marker.action = Marker.ADD
+
+        marker.pose.position.x = pose[0]
+        marker.pose.position.y = pose[1]
+        marker.pose.position.z = 0.0
+        marker.pose.orientation.w = 1.0
+
+        marker.scale.x = 0.4
+        marker.scale.y = 0.4
+        marker.scale.z = 0.2
+
+        marker.color.a = 1.0
+
+        if robot_id == 0:
+            marker.color.r = 1.0
+        elif robot_id == 1:
+            marker.color.g = 1.0
+        elif robot_id == 2:
+            marker.color.b = 1.0
+
+        self._marker_pub.publish(marker)
+
+
     def _map_callback(self, msg: OccupancyGrid):
         self._map = msg
 
@@ -289,11 +327,15 @@ class MultiRobotFrontier(Node):
             self._current_goal[robot_id] = goal
             self._reserved_goals[robot_id] = goal
 
+            # show current robot goals
             self._publish_goal_marker(
                 robot_id,
                 goal[0],
                 goal[1]
             )
+
+            # Show current robot position
+            self._publish_robot_marker(robot_id)
 
             self._send_goal(
                 robot_id,

@@ -3,9 +3,12 @@ services:
     image: ros:jazzy
     container_name: ros2_joy_container
     network_mode: "host"
+    devices:
+      - /dev/input:/dev/input
     volumes:
       - /dev/input:/dev/input
       - /run/udev:/host_udev:ro
+      - /dev/bus/usb:/dev/bus/usb
     group_add:
       - "995"
     privileged: true

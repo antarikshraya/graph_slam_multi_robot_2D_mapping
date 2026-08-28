@@ -11,8 +11,8 @@ max_angular_velocity: 3.0  # maximum input angular velocity command rad/s
 
 lidar_2d:
   horizontal_fov:
-    min: -135.0  # degrees
-    max: 135.0   # degrees
+    min: -180.0  # degrees
+    max: 180.0   # degrees
   range:
     min: 0.1     # meters
     max: 50.0        # meters
@@ -24,8 +24,8 @@ lidar_2d:
 
 lidar_3d:
   horizontal_fov:
-    min: -180.0  # degrees
-    max: 180.0   # degrees
+    min: -135.0  # degrees
+    max: 135.0   # degrees
   vertical_fov:
     min: -20.0   # degrees
     max: 20.0    # degrees

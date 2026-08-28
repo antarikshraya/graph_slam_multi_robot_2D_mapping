@@ -25,8 +25,8 @@ namespace graph_slam::motion_model
     public:
         struct Params
         {
-            double trans_threshold = 0.5;
-            double rot_threshold = 0.5;
+            double trans_threshold = 0.25;
+            double rot_threshold = 0.25;
 
             double alpha1 = 0.05;
             double alpha2 = 0.01;

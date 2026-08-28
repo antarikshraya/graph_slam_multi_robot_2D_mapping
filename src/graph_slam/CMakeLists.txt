@@ -38,6 +38,14 @@ target_include_directories(icp PUBLIC
 target_link_libraries(icp PUBLIC Eigen3::Eigen kernels yaml-cpp::yaml-cpp ${nav_msgs_TARGETS} ${rclcpp_TARGETS})
 # ament_target_dependencies(icp rclcpp)
 
+# utils library
+add_library(utils STATIC src/utils.cpp)
+target_include_directories(utils PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+target_link_libraries(utils PUBLIC Eigen3::Eigen icp)
+
 # Motion Model library
 add_library(motion_model STATIC src/motion_model.cpp)
 target_include_directories(motion_model PUBLIC
@@ -57,18 +65,11 @@ target_link_libraries(graph_slam PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp ${nav_m
 # nodes
 add_executable(icp_scan_matcher_node nodes/icp_scan_matcher_node.cpp)
 ament_target_dependencies(icp_scan_matcher_node rclcpp sensor_msgs ros_gz_bridge)
-target_link_libraries(icp_scan_matcher_node icp motion_model graph_slam ${tf2_ros_TARGETS}
+target_link_libraries(icp_scan_matcher_node icp motion_model graph_slam utils ${tf2_ros_TARGETS}
     ${tf2_eigen_TARGETS}
     ${nav_msgs_TARGETS}
     ${geometry_msgs_TARGETS})
 
-# utils library
-add_library(utils STATIC src/utils.cpp)
-target_include_directories(utils PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>
-)
-target_link_libraries(utils PUBLIC Eigen3::Eigen icp)
 
 # test for icp
 add_executable(icp_test)

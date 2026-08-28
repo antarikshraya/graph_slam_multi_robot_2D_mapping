@@ -17,10 +17,12 @@
 
 // Replace with your actual ICP library header / types.
 #include "graph_slam/icp.hpp"
+#include "graph_slam/kernel.hpp"
 #include "graph_slam/motion_model.hpp"
 #include "graph_slam/graph_slam.hpp"
 #include "graph_slam/map.hpp"
 
+#include "graph_slam/utils.hpp"
 class IcpScanMatcherNode : public rclcpp::Node
 {
 public:
@@ -53,7 +55,7 @@ public:
         // transient_local + depth 1 so late-joining subscribers (RViz) get the
         // latest map even though it is only published on new nodes.
         map_pub_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>(
-            "map", rclcpp::QoS(1).transient_local());
+            "map", rclcpp::QoS(1).durability_volatile());
 
         // Parameters so the TF frames can be remapped per robot without recompiling.
         map_frame_ = this->declare_parameter<std::string>("map_frame", "map");
@@ -67,19 +69,21 @@ public:
         // keyframe, and RViz/tf2 treat /tf_static as immutable.
         tf_broadcaster_ = std::make_shared<tf2_ros::TransformBroadcaster>(this);
 
-        // Republish the latest map periodically so late-joining (volatile QoS)
-        // subscribers such as RViz's Map display always receive a copy, even
-        // when no new keyframe has been added recently.
-        map_timer_ = this->create_wall_timer(std::chrono::seconds(1), [this]()
-        {
-            if (latest_map_)
-            {
-                map_pub_->publish(*latest_map_);
-            }
-        });
+        // // Republish the latest map periodically so late-joining (volatile QoS)
+        // // subscribers such as RViz's Map display always receive a copy, even
+        // // when no new keyframe has been added recently.
+        // map_timer_ = this->create_wall_timer(std::chrono::seconds(1), [this]()
+        //                                      {
+        //     if (latest_map_)
+        //     {
+        //         map_pub_->publish(*latest_map_);
+        //     } });
 
         graph_slam::motion_model::MotionModel mm(getParams(), getInitialPosition());
         mm_ = mm;
+
+        robust_kernel_.set_param(10);
+        pt2pt_ls_mode_huber.set_kernel(robust_kernel_);
     }
 
 private:
@@ -162,6 +166,14 @@ private:
             RCLCPP_INFO(this->get_logger(),
                         "ICP initialized with first scan (%zu points).", current_cloud_.size());
             pg_.addNode(getInitialPosition(), current_cloud_);
+
+            // Publish a valid one-scan map immediately. Otherwise RViz reports
+            // "No map received" until the first odometry keyframe is created.
+            // graph_slam::MapRasterizer map_rasterizer;
+            // publishMap(map_rasterizer.buildMap(pg_));
+            // RCLCPP_INFO(this->get_logger(),
+            //             "Published initial map on the relative 'map' topic in frame '%s'.",
+            //             map_frame_.c_str());
             return;
         }
 
@@ -284,7 +296,8 @@ private:
         graph_slam::motion_model::OdometryEdge odom_edge = mm_.update(odometry);
 
         if (odom_edge.is_new_node)
-        {   RCLCPP_INFO(this->get_logger(), "New node being created now using odometry");
+        {
+            RCLCPP_INFO(this->get_logger(), "New node being created now using odometry");
 
             // removed !icp_
             if (!initialized_ || current_cloud_.empty())
@@ -293,25 +306,27 @@ private:
                 return;
             }
 
-            // Seed ICP with the wheel-odometry delta between the last keyframe
-            // and now. Without this seed, scan-to-scan ICP starts from identity
-            // and cannot see forward motion in featureless corridors, so the new
-            // node collapses onto the previous one and the map overlaps.
-            // ICP maps the current scan into the previous scan frame. The
-            // odometry edge is previous -> current, so invert it for ICP's
-            // initial current -> previous guess.
-            const Eigen::Isometry3d current_to_previous = odom_edge.relative_transform.inverse();
-            const Eigen::Matrix2d R0 = current_to_previous.linear().block<2, 2>(0, 0);
-            const Eigen::Vector2d t0(current_to_previous.translation().x(),
-                                     current_to_previous.translation().y());
+            // // Seed ICP with the wheel-odometry delta between the last keyframe
+            // // and now. Without this seed, scan-to-scan ICP starts from identity
+            // // and cannot see forward motion in featureless corridors, so the new
+            // // node collapses onto the previous one and the map overlaps.
+            // // ICP maps the current scan into the previous scan frame. The
+            // // odometry edge is previous -> current, so invert it for ICP's
+            // // initial current -> previous guess.
+            // const Eigen::Isometry3d current_to_previous = odom_edge.relative_transform.inverse();
+            // const Eigen::Matrix2d R0 = current_to_previous.linear().block<2, 2>(0, 0);
+            // const Eigen::Vector2d t0(current_to_previous.translation().x(),
+            //                          current_to_previous.translation().y());
 
             graph_slam::icp::ICPResult result = icp_.register_scan(current_cloud_);
+            graph_slam::utils::print_ICP_Result(result);
             Eigen::Isometry3d icp_transformation = Eigen::Isometry3d::Identity();
             icp_transformation.linear().block<2, 2>(0, 0) = result.R;
             icp_transformation.translation() = Eigen::Vector3d(result.t.x(), result.t.y(), 0.0);
 
             Eigen::Matrix<double, 6, 6> information_matrix_icp = Eigen::Matrix<double, 6, 6>::Identity();
 
+            // to make sure denominator is not zero, add a small epsilon to the error squared
             double eps = 1e-6;
             double trans_info = 1.0 / (result.error * result.error + eps);
             double rot_info = trans_info; // you may tune this separately
@@ -328,8 +343,8 @@ private:
 
             // ICP returns current -> previous. Convert it to previous ->
             // current before composing the new map-frame node pose.
-            Eigen::Isometry3d previous_to_current = icp_transformation.inverse();
-            Eigen::Isometry3d icp_node_pose_ = pg_.node(pg_.latestNodeIndex()).pose * previous_to_current;
+            Eigen::Isometry3d previous_to_current = icp_transformation;
+            Eigen::Isometry3d icp_node_pose_ =  pg_.node(pg_.latestNodeIndex()).pose * previous_to_current;
 
             // Keep the robot locked to the map: the latest node pose is the
             // robot's map-frame pose and `odometry` is its odom-frame pose, so
@@ -343,12 +358,24 @@ private:
             pg_.addEdge(old_node_index, new_node_index, previous_to_current, information_matrix_icp, graph_slam::PoseEdge::Type::ScanMatching);
 
             RCLCPP_INFO(this->get_logger(), "Nodes and edges added");
-            
-            printIsometry3d(previous_to_current, "ICP Edge Relative Transform");
+
+            // printIsometry3d(previous_to_current, "ICP Edge Relative Transform");
 
             graph_slam::MapRasterizer map_rasterizer;
             graph_slam::GridMap map_output = map_rasterizer.buildMap(pg_);
             RCLCPP_INFO(this->get_logger(), "Map Built");
+
+            // int known_count = 0;
+            // for (int8_t v : map_output.data)
+            // {
+            //     if (v != -1)
+            //         known_count++;
+            // }
+            // RCLCPP_INFO(this->get_logger(), "Known cells: %d / %zu", known_count, map_output.data.size());
+            // RCLCPP_INFO(this->get_logger(),
+            //             "Robot: (%.2f, %.2f), Map origin: (%.2f, %.2f), size: %dx%d",
+            //             icp_node_pose_.translation().x(), icp_node_pose_.translation().y(), map_output.origin_x, map_output.origin_y,
+            //             map_output.width, map_output.height);
 
             publishMap(map_output);
 
@@ -366,11 +393,13 @@ private:
 
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
 
-    const int max_iters = 50;
+    const int max_iters = 100;
     const double error_threshold = 1e-4;
-    graph_slam::icp::Pt2Pt mode;
 
-    graph_slam::icp::ICP icp_{mode, max_iters, error_threshold};
+    graph_slam::kernel::Kernel robust_kernel_;
+    graph_slam::icp::Pt2Pt_LS pt2pt_ls_mode_huber;
+
+    graph_slam::icp::ICP icp_{pt2pt_ls_mode_huber, max_iters, error_threshold};
     // std::optional<graph_slam::icp::ICP> icp_;
     bool initialized_;
 

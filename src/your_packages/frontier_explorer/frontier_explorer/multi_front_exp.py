@@ -363,7 +363,10 @@ class MultiRobotFrontier(Node):
         """compute combinations of robot-frontier assignments
 
         Args:
-            frontiers (_type_): _description_
+            frontiers (_type_): list of frontier targets (x,y)
+            available_robots (_type_): list of robot ids of available robots
+                                       example: [0, 2] if only robot_0 and robot_2
+                                       are available
 
         Returns:
             _type_: _description_
@@ -373,16 +376,71 @@ class MultiRobotFrontier(Node):
 
         # point to note: in case TF is not available for any robot
         # then, self._robot_position returns None
-        robot_poses = [
-            self._robot_position(0),
-            self._robot_position(1),
-            self._robot_position(2)
-        ]
+        robot_poses = {}
+
+        for robot_id in available_robots:
+            robot_poses[robot_id] = self._robot_position(robot_id)
 
         # create empty valid frontier list
         valid_frontiers = []
 
-        # 
+        # only add frontiers if they are not already visited
+        # or are not already reserved
+        for frontier in frontiers:
+            if not self._already_visited(frontier[0], frontier[1]):
+                if not self._already_reserved(frontier[0], frontier[1]):
+                    valid_frontiers.append(frontier)
+
+        # compute information gains for all valid frontiers
+        data = np.array(
+            self._map.data,
+            dtype=np.int8
+        ).reshape((self._map.info.height, self._map.info.width))
+
+        sensor_range_cells = int(
+            self._sensor_range / self._map.info.resolution
+        )
+
+        frontier_info = []  #list to store pairs of frontier and info gain values
+
+        for frontier in valid_frontiers:
+
+            frontier_cell = world_to_map(
+                frontier,
+                (
+                    self._map.info.origin.position.x,
+                    self._map.info.origin.position.y
+                ),
+                self._map.info.resolution
+            )
+
+            info_gains = compute_information_gain(
+                data,
+                np.array([frontier_cell]),
+                sensor_range_cells
+            )
+
+            info_gain = info_gains[tuple(frontier_cell)]
+            frontier_info.append((frontier, info_gain))
+
+        #  compute utility for each robot pair
+        utilities = {}
+        for robot, pose in robot_poses.items():
+            if pose is None:
+                continue
+            robot_utility = []
+            for frontier, info_gain in frontier_info:
+
+                motion_cost = compute_motion_cost(
+                    pose,
+                    frontier
+                )
+
+                robot_utility.append((frontier, 0.2 * info_gain - motion_cost))
+
+            utilities[robot] = robot_utility
+
+        # assign frontier targets based on utilities
 
     def _already_visited(self, fx, fy):
         return any(

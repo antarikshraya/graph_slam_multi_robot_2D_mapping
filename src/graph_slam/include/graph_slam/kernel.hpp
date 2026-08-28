@@ -23,6 +23,11 @@ namespace graph_slam::kernel
              * @returns `e` * `w`, if `e` < `tol`, else `0`
             **/
             virtual double weight(const double error);
+
+            /**
+             * Virtual Destructor
+            **/
+            virtual ~Kernel() = default;
         };
 
     /**

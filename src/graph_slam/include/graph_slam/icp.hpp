@@ -7,7 +7,6 @@
 #include <Eigen/Core>
 #include <Eigen/Dense>
 #include "graph_slam/kernel.hpp"
-#include "graph_slam/utils.hpp"
 
 namespace graph_slam::icp {
 
@@ -42,6 +41,11 @@ namespace graph_slam::icp {
             graph_slam::kernel::Kernel _kernel;                         // kernel for error handling and outlier removal; default: `simple`
     
         public:
+
+            /**
+             * Virtual Destructor
+            **/
+            virtual ~ICP_Mode() = default;
 
             /**
              * Set desired Kernel/ Loss for ICP
@@ -217,12 +221,6 @@ namespace graph_slam::icp {
              * @returns `true` if <= threshold, else `false`
             **/
             bool check_error_threshold(const ICPResult& iterative) const;
-
-            /**
-             * Change the verbose output flag
-             * @param flag 
-            **/
-            void set_verbose(bool flag);
             
         public:
 
@@ -248,5 +246,11 @@ namespace graph_slam::icp {
              * @param scan current scan
             **/
             void set_reference_scan(const std::vector<Eigen::Vector2d>& scan);
+
+            /**
+             * Change the verbose output flag
+             * @param flag 
+            **/
+            void set_verbose(bool flag);
     };
 };

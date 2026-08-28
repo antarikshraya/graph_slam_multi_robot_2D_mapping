@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <iterator>
 #include <numeric>
+#include <string>
 
 #include "graph_slam/icp.hpp"
 
@@ -146,7 +147,18 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
 
         // log iterative result
         if (_verbose) {
-            graph_slam::utils::print_ICP_Result(iterative_result);
+            std::string tpid = typeid(_icp_mode).name();
+            std::string mode_name;
+            if (tpid.find("Plane") != std::string::npos) {
+                mode_name = "pt2plane";
+            }
+            else if (tpid.find("LS") != std::string::npos) {
+                mode_name = "pt2pt_ls";
+            }
+            else {
+                mode_name = "pt2pt";
+            }
+            std::cout << mode_name << ";" << iterative_result.iterations << ";" << iterative_result.error << ";\n";
         }
 
         // std::cout << "\niter: " << iterative_result.iterations <<

@@ -58,6 +58,24 @@ void run_pt2plane(
     print_ICP_Result(result);
 }
 
+void run_pt2pt_ls_huber(
+        const std::vector<Eigen::Vector2d>& scan, const std::vector<Eigen::Vector2d>& moved,
+    const int max_iters, const double error_threshold
+) {
+    Pt2Pt_LS mode;
+    Huber kernel;
+    kernel.set_param(10);
+    mode.set_kernel(kernel);
+    ICP icp(mode, max_iters, error_threshold);
+    icp.set_verbose(true);
+
+    std::cout << "4. Point to Point Least Squares ICP with Huber Kernel\n";
+    icp.set_reference_scan(scan);
+    ICPResult result = icp.register_scan(moved);
+
+    print_ICP_Result(result);
+}
+
 void compute_expected_result(const Eigen::Matrix2d& R, const Eigen::Vector2d& t) {
     // x' = Rx + t
     // x = R^-1 * (x' - t)
@@ -136,6 +154,11 @@ int main() {
         Point to Plane Least Squares ICP
     */
     run_pt2plane(scan, moved, max_iters, error_threshold);
+
+    /*
+        Point to Point Least Squares ICP with Huber Kernel
+    */
+    run_pt2pt_ls_huber(scan, moved, max_iters, error_threshold);
 
     return 0;
 }

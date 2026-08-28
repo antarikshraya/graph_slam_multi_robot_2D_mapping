@@ -423,7 +423,7 @@ class MultiRobotFrontier(Node):
             info_gain = info_gains[tuple(frontier_cell)]
             frontier_info.append((frontier, info_gain))
 
-        #  compute utility for each robot pair
+        #  compute utility for each robot-frontier pair
         utilities = {}
         for robot, pose in robot_poses.items():
             if pose is None:
@@ -441,6 +441,46 @@ class MultiRobotFrontier(Node):
             utilities[robot] = robot_utility
 
         # assign frontier targets based on utilities
+        all_pairs = []
+
+        for robot, robot_utility in utilities.items():
+            for frontier, utility in robot_utility:
+                all_pairs.append(
+                    (utility, robot, frontier)
+                )
+
+        # highest utility first
+        all_pairs.sort(
+            key=lambda pair: pair[0],
+            reverse=True
+        )
+
+        assigned_robots = set()
+        assigned_frontiers = set()
+        assignments = []
+
+        for utility, robot, frontier in all_pairs:
+
+            # robot already has a target
+            if robot in assigned_robots:
+                continue
+
+            # frontier already given to another robot
+            if frontier in assigned_frontiers:
+                continue
+
+            assignments.append(
+                (robot, frontier, utility)
+            )
+
+            assigned_robots.add(robot)
+            assigned_frontiers.add(frontier)
+
+            # no need to continue once every available robot is assigned
+            if len(assigned_robots) == len(utilities):
+                break
+
+        return assignments
 
     def _already_visited(self, fx, fy):
         return any(

@@ -35,10 +35,30 @@ void graph_slam::utils::print_scan(const std::vector<Eigen::Vector2d>& scan, con
     }
 }
 
+void graph_slam::utils::print_err(const double error, const int precision) {
+    std::cout << std::setprecision(precision);
+    std::cout << "error: " << error << "\n";
+};
+
+void graph_slam::utils::print_iter(const int iter, const int precision) {
+    std::cout << std::setprecision(precision);
+    std::cout << "iterations: " << iter << "\n";
+}
+
+void graph_slam::utils::print_rot(const Eigen::Matrix2d& rot, const int precision) {
+    std::cout << "rotation matrix:\n";
+    print_eigen(rot, precision);
+}
+
+void graph_slam::utils::print_trans(const Eigen::Vector2d& trans, const int precision) {
+    std::cout << "translation vector:\n";
+    print_eigen(trans, precision);
+}
+
 void graph_slam::utils::print_ICP_Result(const graph_slam::icp::ICPResult& result, const int precision) {
-    std::cout << "\nResult after " << result.iterations << " iterations:\n\n";
-    std::cout << "Error: " << result.error << "\n\nRotation Matrix:\n";
-    print_eigen(result.R);
-    std::cout << "Translation Vector:\n";
-    print_eigen(result.t);
+    std::cout << "========result:========\n";
+    print_iter(result.iterations, precision);
+    print_err(result.error, precision);
+    print_rot(result.R, precision);
+    print_trans(result.t, precision);
 }

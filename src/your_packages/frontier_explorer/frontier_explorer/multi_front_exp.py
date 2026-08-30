@@ -216,7 +216,7 @@ class MultiRobotFrontier(Node):
         marker.ns = 'robot_pose'
         marker.id = robot_id
 
-        marker.type = Marker.CYLINDER
+        marker.type = Marker.ARROW
         marker.action = Marker.ADD
 
         marker.pose.position.x = pose[0]
@@ -478,7 +478,7 @@ class MultiRobotFrontier(Node):
                     frontier
                 )
 
-                robot_utility.append((frontier, 0.2 * info_gain - motion_cost))
+                robot_utility.append((frontier, -1 *  motion_cost))
 
             utilities[robot] = robot_utility
 

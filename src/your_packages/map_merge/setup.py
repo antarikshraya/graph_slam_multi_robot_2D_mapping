@@ -25,6 +25,7 @@ setup(
     entry_points={
         'console_scripts': [
             'map_merge_node = map_merge.map_merge_node:main',
+            'map_merge_inverse = map_merge.map_merge_inverse:main',
         ],
     },
 )

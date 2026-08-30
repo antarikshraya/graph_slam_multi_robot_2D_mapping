@@ -19,13 +19,13 @@ def main():
     pt2pl_err = np.array([1.7, 2.4, 3, 2.4, 2.4, 2.4, 1.5, 1.3e-09, 2.4, 2.4])
     pt2pt_huber_err = np.array([4.5e-05, 32, 61, 48, 3.2e-05, 36, 2.9, 2.9, 26, 2.9])
 
-    sns.displot(x=pt2pt_err, kind="kde", fill=True, color=COLOR_1).set(title="Point to Point: SVD", xlabel="RMSE [m]")
+    sns.displot(x=pt2pt_err, kind="kde", fill=True, color=COLOR_1, clip=(0, np.max(pt2pt_err))).set(title="Point to Point: SVD", xlabel="RMSE [m]")
     plt.tight_layout()
-    sns.displot(x=pt2pt_ls_err, kind="kde", fill=True, color=COLOR_2).set(title="Point to Point: LS", xlabel="RMSE [m]")
+    sns.displot(x=pt2pt_ls_err, kind="kde", fill=True, color=COLOR_2, clip=(0, np.max(pt2pt_ls_err))).set(title="Point to Point: LS", xlabel="RMSE [m]")
     plt.tight_layout()
-    sns.displot(x=pt2pl_err, kind="kde", fill=True, color=COLOR_3).set(title="Point to Plane: LS", xlabel="RMSE [m]")
+    sns.displot(x=pt2pl_err, kind="kde", fill=True, color=COLOR_3, clip=(0, np.max(pt2pl_err))).set(title="Point to Plane: LS", xlabel="RMSE [m]")
     plt.tight_layout()
-    sns.displot(x=pt2pt_huber_err, kind="kde", fill=True, color=COLOR_4).set(title="Point to Point: LS Huber", xlabel="RMSE [m]")
+    sns.displot(x=pt2pt_huber_err, kind="kde", fill=True, color=COLOR_4, clip=(0, np.max(pt2pt_huber_err))).set(title="Point to Point: LS Huber", xlabel="RMSE [m]")
     plt.tight_layout()
     plt.show()
 

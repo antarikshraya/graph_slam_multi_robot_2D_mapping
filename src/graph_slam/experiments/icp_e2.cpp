@@ -154,7 +154,7 @@ int main() {
         ICP Parameters (constant across all modes)
     */
 
-    const int max_iters = 100;
+    const int max_iters = 50;
     // setting reasonable threshold to accept convergence
     const double error_threshold = 1e-4;
     const size_t max_test_iters = 10;

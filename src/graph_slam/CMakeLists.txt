@@ -89,6 +89,12 @@ target_sources(e2 PRIVATE experiments/icp_e2.cpp)
 target_compile_features(e2 PRIVATE cxx_std_17)
 target_link_libraries(e2 PRIVATE icp utils)
 
+# icp experiment 3
+add_executable(e3)
+target_sources(e3 PRIVATE experiments/icp_e3.cpp)
+target_compile_features(e3 PRIVATE cxx_std_17)
+target_link_libraries(e3 PRIVATE icp utils)
+
 # Install targets
 install(TARGETS
     icp

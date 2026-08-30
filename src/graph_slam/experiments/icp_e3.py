@@ -47,16 +47,16 @@ def make_combined_plot(iter: list, err: list, param: list):
 
     ax1.set_xlabel("huber kernel δ")
     ax1.set_ylabel("RMSE [m]")
-    ax1.plot(param, err, color=COLOR_2, label="RMSE [m]")
-    ax1.fill_between(param, err, 0, color=COLOR_2, alpha=0.2)
-    ax1.tick_params(axis="y", labelcolor=COLOR_2)
+    ax1.plot(param, err, color=COLOR_1, label="RMSE [m]")
+    ax1.fill_between(param, err, 0, color=COLOR_1, alpha=0.2)
+    ax1.tick_params(axis="y", labelcolor=COLOR_1)
 
     ax2 = ax1.twinx()
 
     ax2.set_ylabel("iterations [#]")
-    ax2.plot(param, iter, color=COLOR_1, label="iterations [#]")
-    ax2.fill_between(param, iter, 0, color=COLOR_1, alpha=0.2)
-    ax2.tick_params(axis="y", labelcolor=COLOR_1)
+    ax2.plot(param, iter, color=COLOR_3, label="iterations [#]")
+    ax2.fill_between(param, iter, 0, color=COLOR_3, alpha=0.2)
+    ax2.tick_params(axis="y", labelcolor=COLOR_3)
 
     handles1, labels1 = ax1.get_legend_handles_labels()
     handles2, labels2 = ax2.get_legend_handles_labels()
@@ -70,8 +70,8 @@ def make_combined_plot(iter: list, err: list, param: list):
 def main():
     param, iter, err = load_data()
 
-    make_plot(iter, param, "iterations [#]", r"Iterations for Convergence: varied Huber δ", COLOR_1)
-    make_plot(err, param, "RMSE [m]", r"Error at Convergence: varied Huber δ", COLOR_2)
+    make_plot(iter, param, "iterations [#]", r"Iterations for Convergence: varied Huber δ", COLOR_3)
+    make_plot(err, param, "RMSE [m]", r"Error at Convergence: varied Huber δ", COLOR_1)
     make_combined_plot(iter, err, param)
 
     return 0

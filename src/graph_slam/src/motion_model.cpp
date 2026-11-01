@@ -5,19 +5,19 @@
 using namespace graph_slam::motion_model;
              
 MotionModel::MotionModel()
-    : start_robot_pose_(Eigen::Isometry3d::Identity()),
-      current_node_pose_(Eigen::Isometry3d::Identity()),
-      last_node_odom_pose_(Eigen::Isometry3d::Identity()),
-      last_odom_pose_(Eigen::Isometry3d::Identity())
+    : start_robot_pose_(Eigen::Isometry2d::Identity()),
+      current_node_pose_(Eigen::Isometry2d::Identity()),
+      last_node_odom_pose_(Eigen::Isometry2d::Identity()),
+      last_odom_pose_(Eigen::Isometry2d::Identity())
 {
 }
 
-MotionModel::MotionModel(const Params &params, const Eigen::Isometry3d &initial_pose)
+MotionModel::MotionModel(const Params &params, const Eigen::Isometry2d &initial_pose)
     : params_(params),
       start_robot_pose_(initial_pose),
       current_node_pose_(initial_pose),
-      last_node_odom_pose_(Eigen::Isometry3d::Identity()),
-      last_odom_pose_(Eigen::Isometry3d::Identity())
+      last_node_odom_pose_(Eigen::Isometry2d::Identity()),
+      last_odom_pose_(Eigen::Isometry2d::Identity())
 {
 }
 
@@ -27,7 +27,7 @@ void MotionModel::setImuOrientation(const Eigen::Quaterniond &imu_orientation)
     have_imu_ = true;
 }
 
-double MotionModel::yawOf(const Eigen::Matrix3d &R)
+double MotionModel::yawOf(const Eigen::Matrix2d &R)
 {
     return std::atan2(R(1, 0), R(0, 0));
 }
@@ -37,13 +37,13 @@ double MotionModel::yawOf(const Eigen::Quaterniond &q)
     return std::atan2(2.0 * (q.w() * q.z() + q.x() * q.y()), 1.0 - 2.0 * (q.y() * q.y() + q.z() * q.z()));
 }
 
-Eigen::Isometry3d MotionModel::livePose() const
+Eigen::Isometry2d MotionModel::livePose() const
 {
-    const Eigen::Isometry3d delta = last_node_odom_pose_.inverse() * last_odom_pose_;
+    const Eigen::Isometry2d delta = last_node_odom_pose_.inverse() * last_odom_pose_;
     return current_node_pose_ * delta;
 }
 
-OdometryEdge MotionModel::update(const Eigen::Isometry3d &odom_pose)
+OdometryEdge MotionModel::update(const Eigen::Isometry2d &odom_pose)
 {
     OdometryEdge edge;
 
@@ -63,19 +63,19 @@ OdometryEdge MotionModel::update(const Eigen::Isometry3d &odom_pose)
     last_odom_pose_ = odom_pose;
 
     // Relative motion since the last keyframe, expressed in that keyframe's frame.
-    Eigen::Isometry3d rel = last_node_odom_pose_.inverse() * odom_pose;
+    Eigen::Isometry2d rel = last_node_odom_pose_.inverse() * odom_pose;
 
-    double dtrans = rel.translation().head<2>().norm(); // planar translation
-    double dyaw = yawOf(rel.rotation());                // wheel-derived heading change
+    double dtrans = rel.translation().norm();
+    double dyaw = yawOf(rel.rotation());
 
     // Optionally trust the IMU for heading instead of the wheels.
     // if (params_.use_imu_yaw && have_imu_)
     // {
     //     dyaw = yawOf(Eigen::Quaterniond(imu_orientation_at_node_.inverse() * imu_orientation_));
     //     // Rebuild the relative rotation as a pure-yaw (planar) rotation.
-    //     Eigen::Isometry3d rel_imu = Eigen::Isometry3d::Identity();
+    //     Eigen::Isometry2d rel_imu = Eigen::Isometry2d::Identity();
     //     rel_imu.translation() = rel.translation();
-    //     rel_imu.linear() = Eigen::AngleAxisd(dyaw, Eigen::Vector3d::UnitZ()).toRotationMatrix();
+    //     rel_imu.linear() = Eigen::Rotation2Dd(dyaw).toRotationMatrix();
     //     rel = rel_imu;
     // }
 
@@ -116,10 +116,8 @@ OdometryEdge MotionModel::update(const Eigen::Isometry3d &odom_pose)
     return edge;
 }
 
-Eigen::Matrix<double, 6, 6> MotionModel::computeInformationMatrix(double rot1, double trans, double rot2) const
+Eigen::Matrix3d MotionModel::computeInformationMatrix(double rot1, double trans, double rot2) const
 {
-    constexpr int X = 0, Y = 1, YAW = 5;
-
     // Control-space variances grow with the amount of turning and driving.
     const double s_rot1 = params_.alpha1 * rot1 * rot1 + params_.alpha2 * trans * trans + params_.min_rot_var;
     const double s_trans = params_.alpha3 * trans * trans + params_.alpha4 * (rot1 * rot1 + rot2 * rot2) + params_.min_trans_var;
@@ -152,20 +150,6 @@ Eigen::Matrix<double, 6, 6> MotionModel::computeInformationMatrix(double rot1, d
         cov_xyyaw(2, 2) = params_.imu_yaw_var;
     }
 
-    // Scatter the planar 3x3 covariance into the full 6-DoF block and pin the
-    // out-of-plane DoF (z, roll, pitch) with a small variance.
-    Eigen::Matrix<double, 6, 6> cov = Eigen::Matrix<double, 6, 6>::Zero();
-    cov(2, 2) = params_.planar_var; // z
-    cov(3, 3) = params_.planar_var; // roll
-    cov(4, 4) = params_.planar_var; // pitch
-
-    const int idx[3] = {X, Y, YAW};
-    for (int a = 0; a < 3; ++a)
-        for (int b = 0; b < 3; ++b)
-            cov(idx[a], idx[b]) = cov_xyyaw(a, b);
-
-    // Inverting a matrix with a large dynamic range leaves tiny float asymmetry;
-    // symmetrise so downstream solvers (g2o, Ceres) see an exact Omega = Omega^T.
-    Eigen::Matrix<double, 6, 6> information = cov.inverse();
+    Eigen::Matrix3d information = cov_xyyaw.inverse();
     return 0.5 * (information + information.transpose());
 }

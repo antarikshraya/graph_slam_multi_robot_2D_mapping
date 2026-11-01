@@ -73,8 +73,9 @@ namespace graph_slam::icp {
             /**
              * Updates Reference and Query scans using provided scan. Resets internal state and flags
              * @param scan current scan
+             * @param initial_guess initial guess for the transformation
             **/
-            virtual void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan);
+            virtual void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan, const Eigen::Isometry2d& initial_guess);
 
             /**
              * Updates stored accumulated result with incremental result
@@ -135,25 +136,12 @@ namespace graph_slam::icp {
 
     /* Point to Point Correspondences with Least Squares-based solution */
     class Pt2Pt_LS : public ICP_Mode {
-        private:
-            Eigen::Vector3d _params = Eigen::Vector3d::Zero();      // parameters to estimate: `[x, y, theta]`
-
-            Eigen::Matrix2d _R = Eigen::Matrix2d::Zero();           // incremental rotation matrix            
-            
-            Eigen::Vector2d _t = Eigen::Vector2d::Zero();           // incremental translation vector
-
         public:
             /**
              * Estimates rotation and translation to transform and align scan with reference scan using Pt2Pt correspondences
              * @returns incremental `ICPResult` of current iteration 
             **/
             ICPResult estimate_transform() override;
-
-            /**
-             * Updates Reference and Query scans using provided scan. Resets internal state and flags
-             * @param scan current scan
-            **/
-            void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) override;
         };
 
     /* Point to Plane Correspondences with Least Squares-based solution */
@@ -190,8 +178,9 @@ namespace graph_slam::icp {
             /**
              * Updates Reference and Query scans using provided scan. Resets internal state and flags
              * @param scan current scan
+             * @param initial_guess initial guess for the transformation
             **/
-            void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) override;
+            void prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan, const Eigen::Isometry2d& initial_guess) override;
     };
 
     /* ICP class which provides modular scan alignment. Just initialise with constructor and initial scan
@@ -239,7 +228,7 @@ namespace graph_slam::icp {
              * @param scan current scan
              * @returns `ICPResult` total `R`, `t`, and `error` after ICP `iterations`
             **/
-            ICPResult register_scan(const std::vector<Eigen::Vector2d>& scan);
+            ICPResult register_scan(const std::vector<Eigen::Vector2d>& scan, const Eigen::Isometry2d& initial_guess = Eigen::Isometry2d::Identity());
 
             /**
              * Manually set a scan (useful if ICP instantiated without reference)

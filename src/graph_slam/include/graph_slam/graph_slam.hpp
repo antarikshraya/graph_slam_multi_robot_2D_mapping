@@ -10,7 +10,7 @@ namespace graph_slam
     struct PoseNode
     {
         // Global pose — the variable the back-end optimises.
-        Eigen::Isometry3d pose = Eigen::Isometry3d::Identity();
+        Eigen::Isometry2d pose = Eigen::Isometry2d::Identity();
 
         // Raw 2D scan stored so we can:
         //   (a) scan-match against it at loop-closure time
@@ -25,10 +25,10 @@ namespace graph_slam
         uint32_t to = 0;   // j  (to > from for odometry; any pair for loop closure)
 
         // z_ij : relative transform — the virtual measurement.
-        Eigen::Isometry3d relative_transform = Eigen::Isometry3d::Identity();
+        Eigen::Isometry2d relative_transform = Eigen::Isometry2d::Identity();
 
-        // Omega_ij : information matrix (x, y, z, roll, pitch, yaw).
-        Eigen::Matrix<double, 6, 6> information = Eigen::Matrix<double, 6, 6>::Identity();
+        // Omega_ij : information matrix (x, y, yaw).
+        Eigen::Matrix3d information = Eigen::Matrix3d::Identity();
 
         enum class Type : uint8_t
         {
@@ -41,11 +41,11 @@ namespace graph_slam
     class PoseGraph
     {
     public:
-        uint32_t addNode(const Eigen::Isometry3d &pose, std::vector<Eigen::Vector2d> scan);
+        uint32_t addNode(const Eigen::Isometry2d &pose, std::vector<Eigen::Vector2d> scan);
 
         // Add any edge between two existing node indices.
-        void addEdge(uint32_t from, uint32_t to, const Eigen::Isometry3d &relative_transform,
-                     const Eigen::Matrix<double, 6, 6> &information, PoseEdge::Type type = PoseEdge::Type::Odometry);
+        void addEdge(uint32_t from, uint32_t to, const Eigen::Isometry2d &relative_transform,
+                     const Eigen::Matrix3d &information, PoseEdge::Type type = PoseEdge::Type::Odometry);
 
         PoseNode &node(uint32_t i);
         const PoseNode &node(uint32_t i) const;

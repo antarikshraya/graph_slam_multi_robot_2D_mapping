@@ -1,19 +1,4 @@
 services:
-  ros2_joy:
-    image: ros:jazzy
-    container_name: ros2_joy_container
-    network_mode: "host"
-    devices:
-      - /dev/input:/dev/input
-    volumes:
-      - /dev/input:/dev/input
-      - /run/udev:/host_udev:ro
-      - /dev/bus/usb:/dev/bus/usb
-    group_add:
-      - "995"
-    privileged: true
-    stdin_open: true
-    tty: true
   simulation:
     image: moro_jazzy_image
     user: root
@@ -32,6 +17,8 @@ services:
       - /tmp/.X11-unix:/tmp/.X11-unix
       - ../:/home/dev/ros_ws
       - /dev/bus/usb:/dev/bus/usb
+      - /dev/input:/dev/input
+      - /run/udev:/run/udev:ro
     environment:
       - DISPLAY=${DISPLAY}
     deploy:

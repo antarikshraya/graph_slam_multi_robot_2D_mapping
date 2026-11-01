@@ -6,26 +6,29 @@
 
 #include "graph_slam/icp.hpp"
 
-/*
-TODO plane 2 plane ICP
-*/
-
 using namespace graph_slam::icp;
 
 ICP::ICP(ICP_Mode& mode, const int max_iters, const double error_threshold):
     _icp_mode{mode}, _max_iterations{max_iters}, _error_threshold{error_threshold} {};
 
 ICPResult Pt2Pt::estimate_transform() {
-    // Centroids
+    Eigen::Vector2d matched_ref_centroid = Eigen::Vector2d::Zero();
+    Eigen::Vector2d curr_centroid = Eigen::Vector2d::Zero();
 
-    const Eigen::Vector2d ref_centroid = compute_centroid(_reference_scan);
-    const Eigen::Vector2d curr_centroid = compute_centroid(_current_scan);
+
+    for (size_t i = 0; i < _num_curr_pts; ++i) {
+        // Compute centroids of matched reference and current scans
+        matched_ref_centroid += _reference_scan[_correspondences[i]];
+        curr_centroid += _current_scan[i];
+    }
+    matched_ref_centroid /= static_cast<double>(_num_curr_pts);
+    curr_centroid /= static_cast<double>(_num_curr_pts);
 
     // Covariance
     Eigen::Matrix2d H = Eigen::Matrix2d::Zero();
     for (size_t i = 0; i < _num_curr_pts; ++i) {
         const Eigen::Vector2d x = _current_scan[i] - curr_centroid;
-        const Eigen::Vector2d y = _reference_scan[_correspondences[i]] - ref_centroid;
+        const Eigen::Vector2d y = _reference_scan[_correspondences[i]] - matched_ref_centroid;
 
         H += x * y.transpose();
     }
@@ -48,7 +51,7 @@ ICPResult Pt2Pt::estimate_transform() {
     const Eigen::Matrix2d R = V * D * U.transpose();
 
     // Translation: y0 - R * x0
-    const Eigen::Vector2d t = ref_centroid - R * curr_centroid;
+    const Eigen::Vector2d t = matched_ref_centroid - R * curr_centroid;
 
     // Error update
     double error = 0.0;
@@ -95,11 +98,25 @@ void ICP_Mode::update_result(const ICPResult& result) {
     _result.iterations++;
 }
 
-void ICP_Mode::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
-    // Reference is the previous RAW scan, not the ICP-transformed one.
+void ICP_Mode::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan, const Eigen::Isometry2d& initial_guess) {
+    // Eigen::Matrix2d R_inv = _result.R.inverse();
+    // Eigen::Vector2d t = _result.t;
+    // for(size_t i=0; i<_last_raw_scan.size(); i++) {
+    //     _reference_scan[i] =  R_inv * (_last_raw_scan[i] - t);
+    // }
     _reference_scan = _last_raw_scan;
-    // New raw query scan.
+
     _current_scan = scan;
+
+    // Odometry based transformation on current scan
+    const Eigen::Matrix2d rotation = initial_guess.linear();
+    const Eigen::Vector2d translation = initial_guess.translation();
+    // _reference_scan.clear();
+    // _reference_scan.reserve(_last_raw_scan.size());
+    for (Eigen::Vector2d& point : _current_scan) {
+        point = rotation * point + translation;
+    }
+    // New raw query scan.
     // Remember the raw scan for the next registration.
     _last_raw_scan = scan;
     // update scan size
@@ -109,8 +126,8 @@ void ICP_Mode::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
     _result = ICPResult{};
 }
 
-void Pt2Plane::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
-    ICP_Mode::prepare_for_next_scan(scan);
+void Pt2Plane::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan, const Eigen::Isometry2d& initial_guess) {
+    ICP_Mode::prepare_for_next_scan(scan, initial_guess);
 
     // reset flags
     _normals_computed = false;
@@ -126,9 +143,9 @@ void ICP::set_verbose(bool flag) {
     _verbose = flag;
 };
 
-ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
+ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan, const Eigen::Isometry2d& initial_guess) {
     // update reference and query
-    _icp_mode.prepare_for_next_scan(scan);
+    _icp_mode.prepare_for_next_scan(scan, initial_guess);
 
     // std::cout<<"Scan updated"<<std::endl;
     // runs until convergence criterion (error threshold or max iterations) met
@@ -169,6 +186,7 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan) {
             break;
         }        
     }    
+
     return _icp_mode.result();
 };
 
@@ -278,7 +296,7 @@ ICPResult Pt2Plane::estimate_transform() {
     }
 
     // H * dx = -g -> dx = H^-1 * -g
-    const Eigen::Vector3d dx = H.bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(-g);
+    const Eigen::Vector3d dx = H.bdcSvd(Eigen::ComputeFullU | Eigen::ComputeFullV).solve(-g);
     // increment estimate
     _params += dx;
 
@@ -319,12 +337,6 @@ Eigen::MatrixXd ICP_Mode::Jacobian(const Eigen::Vector2d& point) {
     return J;
 }
 
-void Pt2Pt_LS::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan) {
-    ICP_Mode::prepare_for_next_scan(scan);
-    // reset params
-    _params = Eigen::Vector3d::Zero();
-}
-
 void ICP_Mode::set_kernel(graph_slam::kernel::Kernel& kernel) {
     _kernel = kernel;
 }
@@ -342,8 +354,7 @@ ICPResult Pt2Pt_LS::estimate_transform() {
         const Eigen::Vector2d point = _current_scan[i];
         const Eigen::Vector2d query = _reference_scan[_correspondences[i]];
 
-        // error update
-        Eigen::Vector2d e = _R * point + _t - query;
+        const Eigen::Vector2d e = point - query;
 
         // instantaneous J
         const Eigen::MatrixXd J = Jacobian(point);
@@ -356,27 +367,24 @@ ICPResult Pt2Pt_LS::estimate_transform() {
         H += w * Jt * J;
         // update gradient
         g += w * Jt * e;
-        // update chi
-        chi += e.transpose() * e;
     }
 
     // H * dx = -g -> dx = H^-1 * -g
-    const Eigen::Vector3d dx = H.bdcSvd(Eigen::ComputeThinU | Eigen::ComputeThinV).solve(-g);
-    // increment estimate
-    _params += dx;
+    const Eigen::Vector3d dx = H.bdcSvd(Eigen::ComputeFullU | Eigen::ComputeFullV).solve(-g);
+    Eigen::Vector3d normalized_dx = dx;
+    normalized_dx(2) = atan2(sin(normalized_dx(2)), cos(normalized_dx(2)));
+    const Eigen::Matrix2d delta_R = R_mat(normalized_dx(2));
+    const Eigen::Vector2d delta_t = normalized_dx.head<2>();
 
-    // normalise angle
-    _params(2) = atan2(sin(_params(2)), cos(_params(2)));
+    for (size_t i = 0; i < _num_curr_pts; ++i)
+    {
+        const Eigen::Vector2d corrected = delta_R * _current_scan[i] + delta_t;
+        const Eigen::Vector2d residual = corrected - _reference_scan[_correspondences[i]];
+        chi += residual.squaredNorm();
+    }
 
-    // update R incrementally
-    _R = R_mat(_params(2));
-    // update t incrementally
-    _t = {_params(0), _params(1)};
-
-    // rms error
-    chi = std::sqrt(chi / _num_curr_pts);
-    
-    const ICPResult incremental{_R, _t, chi, _result.iterations + 1};
+    const double rms_error = std::sqrt(chi / _num_curr_pts);
+    const ICPResult incremental{delta_R, delta_t, rms_error, _result.iterations + 1};
     return incremental;
 }
 

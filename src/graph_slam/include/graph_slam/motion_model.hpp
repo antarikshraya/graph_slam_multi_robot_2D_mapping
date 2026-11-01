@@ -10,13 +10,13 @@ namespace graph_slam::motion_model
         bool is_new_node = false;
 
         // z_ij pose of the new node expressed in the previous node's frame
-        Eigen::Isometry3d relative_transform = Eigen::Isometry3d::Identity();
+        Eigen::Isometry2d relative_transform = Eigen::Isometry2d::Identity();
 
-        // Omega_ij -> x, y, z, roll, pitch, yaw
-        Eigen::Matrix<double, 6, 6> information = Eigen::Matrix<double, 6, 6>::Identity();
+        // Omega_ij -> x, y, yaw
+        Eigen::Matrix3d information = Eigen::Matrix3d::Identity();
 
         // Global pose of the new node
-        Eigen::Isometry3d node_pose = Eigen::Isometry3d::Identity();
+        Eigen::Isometry2d node_pose = Eigen::Isometry2d::Identity();
     };
 
     class MotionModel
@@ -25,8 +25,8 @@ namespace graph_slam::motion_model
     public:
         struct Params
         {
-            double trans_threshold = 0.25;
-            double rot_threshold = 0.25;
+            double trans_threshold = 0.0;
+            double rot_threshold = 0.0;
 
             double alpha1 = 0.05;
             double alpha2 = 0.01;
@@ -37,10 +37,6 @@ namespace graph_slam::motion_model
             double min_trans_var = 1e-4; // [m^2]
             double min_rot_var = 1e-4;   // [rad^2]
 
-            // A wheeled robot lives on a plane: pin z/roll/pitch near zero with a small
-            // variance, i.e. large information on those out-of-plane DoF.
-            double planar_var = 1e-6;
-
             // When enabled, the relative yaw and its variance come from the gyro/AHRS
             // instead of the wheels (wheels are worst at heading).
             bool use_imu_yaw = false;
@@ -49,30 +45,30 @@ namespace graph_slam::motion_model
         
         MotionModel();
 
-        explicit MotionModel(const Params &params, const Eigen::Isometry3d &initial_pose = Eigen::Isometry3d::Identity());
+        explicit MotionModel(const Params &params, const Eigen::Isometry2d &initial_pose = Eigen::Isometry2d::Identity());
 
-        OdometryEdge update(const Eigen::Isometry3d &odom_pose);
+        OdometryEdge update(const Eigen::Isometry2d &odom_pose);
         void setImuOrientation(const Eigen::Quaterniond &imu_orientation);
 
-        const Eigen::Isometry3d &currentNodePose() const { return current_node_pose_; }
-        Eigen::Isometry3d livePose() const;
+        const Eigen::Isometry2d &currentNodePose() const { return current_node_pose_; }
+        Eigen::Isometry2d livePose() const;
 
         const Params &params() const { return params_; }
 
     private:
-        Eigen::Matrix<double, 6, 6> computeInformationMatrix(double rot1, double trans, double rot2) const;
-        static double yawOf(const Eigen::Matrix3d &R);
+        Eigen::Matrix3d computeInformationMatrix(double rot1, double trans, double rot2) const;
+        static double yawOf(const Eigen::Matrix2d &R);
         static double yawOf(const Eigen::Quaterniond &q);
 
         Params params_;
 
-        Eigen::Isometry3d start_robot_pose_;
+        Eigen::Isometry2d start_robot_pose_;
         // When we realise a motion greater than threshold, we update this
-        Eigen::Isometry3d current_node_pose_;
+        Eigen::Isometry2d current_node_pose_;
         // This is the node updated at every scan matching
-        Eigen::Isometry3d last_node_odom_pose_;
+        Eigen::Isometry2d last_node_odom_pose_;
         // This stores every new iteration when a new odom is received
-        Eigen::Isometry3d last_odom_pose_;
+        Eigen::Isometry2d last_odom_pose_;
 
         bool have_last_odom_ = false;
 

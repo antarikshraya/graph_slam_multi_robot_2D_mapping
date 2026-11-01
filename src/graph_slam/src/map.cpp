@@ -13,7 +13,14 @@ namespace graph_slam
     constexpr float kLogFree = -1.386f;    // log(0.2 / 0.8)
     constexpr float kLogClamp = 4.0f;      // avoid log-odds saturation
 
-    // Visit every cell on the line from (x0, y0) to (x1, y1), inclusive.
+    /**
+     * @brief Visits every cell on the line from (x0, y0) to (x1, y1), inclusive.
+     * @param x0 Starting x coordinate.
+     * @param y0 Starting y coordinate.
+     * @param x1 Ending x coordinate.
+     * @param y1 Ending y coordinate.
+     * @param visit Function to call for each visited cell.
+     */
     template <typename Fn>
     void bresenham(int x0, int y0, int x1, int y1, Fn &&visit)
     {
@@ -46,7 +53,19 @@ namespace graph_slam
         }
     }
 
-    // World point -> grid cell. Returns false if out of bounds.
+    /**
+     * @brief Converts a world coordinate to a grid cell coordinate.
+     * @param wx World x coordinate.
+     * @param wy World y coordinate.
+     * @param resolution Grid resolution.
+     * @param origin_x Grid origin x coordinate.
+     * @param origin_y Grid origin y coordinate.
+     * @param width Grid width.
+     * @param height Grid height.
+     * @param cx Output grid x coordinate.
+     * @param cy Output grid y coordinate.
+     * @return True if the world coordinate is within the grid bounds, false otherwise.
+     */
     bool worldToCell(double wx, double wy, double resolution, double origin_x, double origin_y, uint32_t width, uint32_t height, int &cx, int &cy)
     {
         const long ix = static_cast<long>(std::floor((wx - origin_x) / resolution));
@@ -65,10 +84,13 @@ namespace graph_slam
     void MapRasterizer::setResolution(double resolution) { resolution_ = resolution; }
     double MapRasterizer::resolution() const { return resolution_; }
 
+    /**
+     * @brief Builds a grid map from the given pose graph.
+     * @param graph The pose graph containing nodes with poses and scans.
+     * @return A GridMap representing the rasterized occupancy grid.
+     */
     GridMap MapRasterizer::buildMap(const PoseGraph &graph) const
     {
-        std::cout << "Reached buildMap function" << std::endl;
-
         const std::vector<graph_slam::PoseNode> &nodes = graph.nodes();
         GridMap map_output;
         map_output.resolution = resolution_;
@@ -80,7 +102,7 @@ namespace graph_slam
             return map_output;
         }
 
-        // To limit range limits
+        // To limit range limits and keep map expanding dynamically
         double min_x = std::numeric_limits<double>::max();
         double min_y = std::numeric_limits<double>::max();
         double max_x = std::numeric_limits<double>::lowest();
@@ -96,11 +118,11 @@ namespace graph_slam
 
         for (const auto &node : nodes)
         {
-            const Eigen::Isometry3d &T = node.pose;
+            const Eigen::Isometry2d &T = node.pose;
             include(T.translation().x(), T.translation().y());
             for (const auto &p : node.scan_points)
             {
-                const Eigen::Vector3d pw = T * Eigen::Vector3d(p.x(), p.y(), 0.0);
+                const Eigen::Vector2d pw = T * p;
                 include(pw.x(), pw.y());
             }
         }
@@ -118,13 +140,14 @@ namespace graph_slam
         map_output.height = static_cast<uint32_t>(std::ceil((max_y - min_y) / resolution_)) + 1;
 
         const size_t n_cells = static_cast<size_t>(map_output.width) * map_output.height;
-        // single array of log-odds values for the entire map, initialized to 0
+        
+        // single array of log-odds values for the entire map initialized to 0
         std::vector<float> log_odds(n_cells, 0.0f);
 
         // ray cast every stored scan
         for (const auto &node : nodes)
         {
-            const Eigen::Isometry3d &T = node.pose;
+            const Eigen::Isometry2d &T = node.pose;
             const double rx = T.translation().x();
             const double ry = T.translation().y();
 
@@ -136,7 +159,7 @@ namespace graph_slam
 
             for (const auto &p : node.scan_points)
             {
-                const Eigen::Vector3d pw = T * Eigen::Vector3d(p.x(), p.y(), 0.0);
+                const Eigen::Vector2d pw = T * p;
 
                 int hit_cx = 0, hit_cy = 0;
                 if (!worldToCell(pw.x(), pw.y(), resolution_, map_output.origin_x, map_output.origin_y, map_output.width, map_output.height, hit_cx, hit_cy))

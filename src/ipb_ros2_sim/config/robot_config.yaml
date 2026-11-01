@@ -11,8 +11,8 @@ max_angular_velocity: 3.0  # maximum input angular velocity command rad/s
 
 lidar_2d:
   horizontal_fov:
-    min: -180.0  # degrees
-    max: 180.0   # degrees
+    min: -135.0  # degrees
+    max: 135.0   # degrees
   range:
     min: 0.1     # meters
     max: 50.0        # meters
@@ -20,7 +20,7 @@ lidar_2d:
   samples: 1024  # number of points per scan
   noise:
     mean: 0.0
-    std: 0.01
+    std: 0.0
 
 lidar_3d:
   horizontal_fov:
@@ -78,17 +78,17 @@ imu: # todo: do we want to make this axis-specific?
   noise:
     angular_velocity:
       mean: 0.0
-      std: 1e-3
+      std: 0.0
       bias:
         mean: 0.0
-        std: 1e-4
+        std: 0.0
 
     linear_acceleration:
       mean: 0.0
-      std: 0.01
+      std: 0.0
       bias:
         mean: 0.0
-        std: 1e-3
+        std: 0.0
 
 wheel_odom:
   update_rate: 50.0     # Hz 

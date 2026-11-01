@@ -2,14 +2,14 @@
 
 using namespace graph_slam;
 
-uint32_t PoseGraph::addNode(const Eigen::Isometry3d &pose, std::vector<Eigen::Vector2d> scan)
+uint32_t PoseGraph::addNode(const Eigen::Isometry2d &pose, std::vector<Eigen::Vector2d> scan)
 {
     nodes_.push_back({pose, scan});
     return static_cast<uint32_t>(nodes_.size() - 1);
 }
 
-void PoseGraph::addEdge(uint32_t from, uint32_t to, const Eigen::Isometry3d &relative_transform,
-                        const Eigen::Matrix<double, 6, 6> &information, PoseEdge::Type type)
+void PoseGraph::addEdge(uint32_t from, uint32_t to, const Eigen::Isometry2d &relative_transform,
+                        const Eigen::Matrix3d &information, PoseEdge::Type type)
 {
     edges_.push_back({from, to, relative_transform, information, type});
 }

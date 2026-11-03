@@ -187,6 +187,22 @@ def launch_setup_robots(context, pkg_share, ros_gz_sim_share, *args, **kwargs):
         )
         save_yaml(rviz_path, rviz_config)
 
+        # change map topic from rviz config files of robots
+        # for displaying correct maps in rviz
+
+        # rviz_path = f"/tmp/rviz_config_{robot_id}.yaml"
+        # rviz_config = yaml.safe_load(
+        #     rviz_template.replace("map", f"{ns_slash}map")
+        # )
+        # save_yaml(rviz_path, rviz_config)
+
+        map_topic = f"/{ns}/map" if ns else "/map"
+        for display in rviz_config["Visualization Manager"]["Displays"]:
+            if display.get("Class") == "rviz_default_plugins/Map":
+                display["Topic"]["Value"] = map_topic
+
+        save_yaml(rviz_path, rviz_config)
+
         # Bridge config
         bridge_entries.append(bridge_robot_template.replace("robot/", ns_slash))
         bridge_camera_entries.append(

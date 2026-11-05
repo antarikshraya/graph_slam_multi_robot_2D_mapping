@@ -17,7 +17,7 @@ robots:
       x: "1.0"
       y: "1.0"
       z: "0.25"
-      theta: "-0.9"
+      theta: "0.9"
   - id: 1
     model_type: husky
     init_pose:

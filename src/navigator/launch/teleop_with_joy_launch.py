@@ -36,9 +36,11 @@ def generate_launch_description():
         parameters=[
             ps3_config,
             {
-                "enable_button": 9,  # L1
-                "axis_linear.x": 3,  # left stick Y → forward/back
-                "axis_angular.yaw": 2,  # left stick X → turn
+                # "enable_button": 9,# L1
+                "enable_button": 4,  # L1
+                "axis_linear.x": 4,  # left stick Y → forward/back
+                # "axis_angular.yaw": 4,  # left stick X → turn
+                "axis_angular.yaw": 3,  # left stick X → turn
                 # "scale_linear.x": 0.5,
                 # "scale_angular.yaw": 0.4,
             },

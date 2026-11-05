@@ -23,6 +23,35 @@ ros2_masterproject/
  ├── .gitignore
 ```
 
+### Docker (Recommended)
+
+```
+cd <root-of-checkout>/docker
+# Build container
+docker compose down --remove-orphans
+docker compose build --build-arg UID=$(id -u) --build-arg GID=$(id -g)
+
+# Add user to docker group
+sudo usermod -aG docker $USER
+
+newgrp docker
+
+# Build (if needed) and start container
+docker compose up -d
+
+# Enter running container
+docker compose exec simulation zsh
+
+# Stop and remove container
+docker compose down
+```
+
+To let the Docker container show GUI windows on your screen, you need to allow it to connect to your host’s X server.
+Run this command on your host machine:
+```console
+xhost +local:root
+```
+
 ### Build and Source Packages 
 
 Before running any ROS2 code you need to build and source it. 

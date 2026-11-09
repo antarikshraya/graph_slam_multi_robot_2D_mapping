@@ -1,6 +1,7 @@
 services:
   simulation:
-    image: moro_jazzy_image:2026-08-17
+    image: moro_jazzy_image
+    user: root
     container_name: simulation
     build:
       context: .

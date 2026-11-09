@@ -37,10 +37,14 @@ RUN apt-get update && apt-get upgrade -y \
   ros-${ROS_DISTRO}-rmw-zenoh-cpp \
   ros-${ROS_DISTRO}-rviz2 \
   ros-${ROS_DISTRO}-plotjuggler-ros \
+  ros-${ROS_DISTRO}-slam-toolbox \
+  ros-${ROS_DISTRO}-nav2-msgs \
   libeigen3-dev \
   libtbb-dev \
   clang \
   libclang-dev \
+  python3-sklearn \
+  python3-scipy \
   && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /tmp
@@ -68,9 +72,6 @@ RUN sudo sh -c "$(curl -L https://raw.githubusercontent.com/balancedscorpion/zsh
   -p git -p z -p sudo -p history -p copybuffer -p copypath -p copyfile \
   -p https://github.com/zsh-users/zsh-autosuggestions \
   -p https://github.com/zsh-users/zsh-completions
-
-RUN pip install scikit-learn scipy
-RUN sudo apt install ros-jazzy-slam-toolbox
 
 RUN sudo chsh -s $(which zsh) ${UNAME}
 ENV SHELL=/usr/bin/zsh

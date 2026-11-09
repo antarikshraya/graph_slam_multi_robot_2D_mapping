@@ -37,7 +37,7 @@ class FrontierExplorer(Node):
         """PARAMETERS"""
 
         # Add test mode parameter
-        self.declare_parameter('test_mode', False)  # Set to True to skip Nav2
+        self.declare_parameter('test_mode', True)  # Set to True to skip Nav2
         self._test_mode = self.get_parameter('test_mode').value
 
         # parameter to visualize the frontier goals

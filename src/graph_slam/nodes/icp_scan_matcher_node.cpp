@@ -75,8 +75,8 @@ public:
         mm_ = mm;
 
         // Used for robust kernel in ICP
-        // robust_kernel_.set_param(6);
-        // pt2mode.set_kernel(robust_kernel_);
+        robust_kernel_.set_param(10);
+        pt2mode.set_kernel(robust_kernel_);
     }
 
 private:
@@ -481,9 +481,10 @@ private:
     const int max_iters = 100;
     const double error_threshold = 1e-4;
 
-    graph_slam::kernel::Kernel robust_kernel_;
-    // graph_slam::icp::Pt2Pt_LS pt2mode;
+    graph_slam::kernel::Cauchy robust_kernel_;
     graph_slam::icp::Pt2Pt pt2mode;
+    // graph_slam::icp::Pt2Pt_LS pt2mode;
+    // graph_slam::icp::Pt2Pt pt2mode;
 
     graph_slam::icp::ICP icp_{pt2mode, max_iters, error_threshold};
     // std::optional<graph_slam::icp::ICP> icp_;

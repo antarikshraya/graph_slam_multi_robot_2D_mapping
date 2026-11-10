@@ -103,7 +103,9 @@ def find_frontiers(map: np.ndarray) -> np.ndarray:
         np.ndarray: _description_
     """
 
-    free_mask = (map == 0)
+    print(map[0:100])
+
+    free_mask = (map >= 0) & (map <= 49)
     unknown_mask = (map == -1)
 
     # using 4-neighbor connectivity
@@ -114,7 +116,7 @@ def find_frontiers(map: np.ndarray) -> np.ndarray:
     ], dtype=bool)
 
     unknown_dilated = binary_dilation(unknown_mask, structure=kernel)
-    occupied_mask = (map > 0)
+    occupied_mask = (map >= 50)
     occupied_dilated = binary_dilation(occupied_mask, structure=kernel)
     frontier_mask = free_mask & unknown_dilated & ~occupied_dilated
 

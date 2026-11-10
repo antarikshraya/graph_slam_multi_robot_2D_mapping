@@ -482,6 +482,7 @@ class MultiRobotFrontier(Node):
 
             utilities[robot] = robot_utility
 
+        """Assignment-START"""
         # assign frontier targets based on utilities
         all_pairs = []
 
@@ -521,7 +522,7 @@ class MultiRobotFrontier(Node):
             # no need to continue once every available robot is assigned
             if len(assigned_robots) == len(utilities):
                 break
-
+        """Assignment-END"""
         return assignments
 
     def _already_visited(self, fx, fy):

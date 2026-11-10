@@ -1,0 +1,1100 @@
+: 1777493192:0;ls 
+: 1777493195:0;cd src 
+: 1777493196:0;ls
+: 1777493199:0;cd ipb_ros2_sim
+: 1777493200:0;ls
+: 1777493593:0;cd ..
+: 1777493594:0;cd .
+: 1777493595:0;cd ..
+: 1777493606:0;source /opt/ros/jazzy/setup.zsh
+: 1777493619:0;cd .
+: 1777493620:0;cd ..
+: 1777493622:0;source /opt/ros/jazzy/setup.zsh
+: 1777493628:0;cd ros_ws
+: 1777493630:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+: 1777493676:0;source install/local_setup.zsh
+: 1777493770:0;source /opt/ros/jazzy/setup.zsh  \
+
+: 1777493799:0;export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+: 1777493804:0;export ROS_DOMAIN_ID=42
+: 1777493916:0;export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+: 1777493941:0;tmux 
+: 1777493961:0;source /opt/ros/jazzy/setup.zsh  \
+
+: 1777493973:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1777494036:0;ros2 launch ipb_ros2_sim all.launch.py 
+: 1777494117:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777494191:0;killall gzserver 
+: 1777494230:0;export SVGA_VGPU10=0
+: 1777494240:0;roslaunch turtlebot3_gazebo turtlebot3_empty_world.launch
+: 1777494254:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777494373:0;glxinfo | grep "OpenGL"
+: 1777494393:0;apt update 
+: 1777494403:0;apt install -y mesa-utils 
+: 1777494410:0;sudo apt update 
+: 1777494435:0;sudo apt install -y mesa-utils 
+: 1777494442:0;glxinfo | grep "OpenGL"
+: 1777494497:0;exit
+: 1777494531:0;exit 
+: 1777494600:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777494640:0;export QT_X11_NO_MITSHM=1
+: 1777494650:0;QT_QPA_PLATFORM=xcb
+: 1777494654:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777495992:0;gz sim 
+: 1777496083:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777496121:0;ps
+: 1777496126:0;top 
+: 1777496253:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args \\
+  -p stamped:=true \\
+  -r cmd_vel:=/<namespace_from_sim_config>/cmd_vel\
+
+: 1777496309:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args \\
+  -p stamped:=true \\
+  -r cmd_vel:=/pratikapte29/cmd_vel\
+
+: 1777496348:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777496371:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=1\
+
+: 1777496935:0;gz sim shapes.sdf 
+: 1777497090:0;sudo usermod -aG video $USER\
+sudo usermod -aG render $USER
+: 1777497110:0;sudo usermod -aG video $USER
+: 1777497137:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=1\
+
+: 1777725351:0;source /opt/ros/jazzy/setup.zsh
+: 1777725360:0;colcon build  --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+: 1777725366:0;source install/local_setup.zsh
+: 1777725379:0;source /opt/ros/jazzy/setup.zsh  
+: 1777725408:0;source ./install/local_setup.zsh
+: 1777725412:0;ls
+: 1777725420:0;export ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST
+: 1777725425:0;export ROS_DOMAIN_ID=42
+: 1777725432:0;sudo apt install ros-jazzy-rmw-zenoh-cpp
+: 1777725441:0;export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+: 1777725453:0;source /opt/ros/jazzy/setup.bash
+: 1777725465:0;source /opt/ros/jazzy/setup.zsh
+: 1777725470:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1777725494:0;tmux 
+: 1777725673:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1777725726:0;ros2 launch ipb_ros2_sim all.launch.py
+: 1777726589:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1777726617:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1777726623:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2
+: 1777726961:0;src/ros2_masterproject/src/
+: 1777726974:0;cd src
+: 1777726976:0;ls
+: 1777726999:0;git clone https://github.com/blackcoffeerobotics/gazebo-ros-actor-plugin.git
+: 1777727009:0;cd ..
+: 1777727015:0;colcon build --symlink-install
+: 1777727035:0;source install/setup.zsh 
+: 1777727048:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1777727056:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777987707:0;tmux 
+: 1777988135:0;sudo apt install ros-jazzy-slam-toolbox
+: 1777988266:0;source /opt/ros/jazzy/setup.zsh
+: 1777988277:0;sudo apt install ros-jazzy-slam-toolbox
+: 1777988367:0;apt search ros-jazzy-slam-toolbox 
+: 1777988404:0;cd src 
+: 1777988404:0;ls
+: 1777988416:0;git clone https://github.com/SteveMacenski/slam_toolbox.git
+: 1777988434:0;cd ..
+: 1777988440:0;rosdep update 
+: 1777988471:0;rosdep install --from-paths src --ignore-src -r -y
+: 1777988550:0;sudo apt update 
+: 1777988591:0;sudo apt install -y software-properties-common 
+: 1777988766:0;sudo apt upgrade
+: 1777988789:0;sudo apt install ros-jazzy-nav2-bringup
+: 1777988859:0;sudo apt install ros-jazzy-slam-toolbox
+: 1777995600:0;ros2 topic list | grep cmd_vel
+: 1777995621:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1777995627:0;ros2 topic list | grep cmd_vel
+: 1777995885:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777996013:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel
+: 1777996208:0;ros2 topic echo /TT_robot0/cmd_vel
+: 1777996352:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1777996988:0;sudo apt install ros-jazzy-nav2-msgs
+: 1777997008:0;ros2 run tf2_ros tf2_echo odom TT_robot0/base_link
+: 1777997040:0;ros2 topic echo /tf --once
+: 1777997074:0;tmux kill session
+: 1777997080:0;tmux kill-session
+: 1777997090:0;tmux 
+: 1777997113:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1777997167:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777997247:0;ros2 topic echo /tf --once
+: 1777997314:0;tmux new-session -d
+: 1777997328:0;tmux new -d
+: 1777997390:0;tmux
+: 1777997405:0;ros2 topic echo /tf --once
+: 1777997427:0;ros2 topic echo /tf_static --once
+: 1777998405:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777998466:0;ros2 node list | grep slam
+: 1777998520:0;ros2 node info /TT_robot0/slam_toolbox
+: 1777998551:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777998565:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2 2>&1 | grep -iE "slam|error|exception|traceback|could not|no such"
+: 1777998951:0;colcon build --packages-select ipb_ros2_sim && source install/setup.bash
+: 1777998961:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1777999022:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2 2>&1 | grep -iE "slam|error|exception|traceback|could not|no such"
+: 1777999086:0;ros2 node list | grep slam 
+: 1777999213:0;ls /home/dev/ros_ws/install/ipb_ros2_sim/share/ipb_ros2_sim/config/slam/
+: 1777999258:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2 2>&1 | grep -iE "slam|error|exception|traceback|could not|no such"
+: 1777999324:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1777999328:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2 2>&1 | grep -iE "slam|error|exception|traceback|could not|no such"
+: 1777999360:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1777999434:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1777999541:0;ls
+: 1777999544:0;cd src
+: 1777999545:0;ls
+: 1777999548:0;cd slam_toolbox
+: 1777999549:0;ls
+: 1777999579:0;cd launch
+: 1777999580:0;ls
+: 1777999597:0;cd ..
+: 1777999602:0;cd sr
+: 1777999604:0;cd src
+: 1777999605:0;ls
+: 1777999609:0;cd ..
+: 1778000052:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1778000708:0;ros2 topic list | grep odom
+: 1778000739:0;ros2 run tf2_tools view_frames
+: 1778001018:0;tmux kill-session
+: 1778001021:0;exit 
+: 1779955451:0;tmux 
+: 1780862123:0;ls
+: 1780862172:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780862225:0;ros2 launch ipb_ros2_sim slam.launch.py max_robot_count:=2
+: 1780862341:0;tmux
+: 1780862368:0;source /opt/ros/jazzy/setup.zsh
+: 1780862375:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1780862433:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780862438:0;ros2 launch ipb_ros2_sim slam.launch.py max_robot_count:=2
+: 1780862485:0;ros2 topic list | grep scan
+: 1780862498:0;ros2 topic info /TT_robot0_scan
+: 1780862534:0;ros2 topic list | grep TT_robot0
+: 1780862640:0;ls src/ipb_ros2_sim/config/bridge/
+: 1780862719:0;ros2 topic list | grep lidar
+: 1780862796:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780862805:0;ros2 launch ipb_ros2_sim slam.launch.py max_robot_count:=2
+: 1780862829:0;ros2 topic list | grep map
+: 1780863832:0;ls ~/ros2_ws/src/ipb_ros2_sim/config/simulation/
+: 1780863841:0;ls /src/ipb_ros2_sim/config/simulation/
+: 1780863860:0;ls src/ipb_ros2_sim/config/simulation/
+: 1780863935:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780863955:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780864086:0;ros2 topic list | grep map
+: 1780864103:0;ros2 topic hz /TT_robot0/lidar_2d
+: 1780864131:0;ros2 run tf2_tools view_frames
+: 1780864150:0;evincs frames.pdf
+: 1780864161:0;evince frames.pdf 
+: 1780864282:0;ros2 topic echo /TT_robot0/tf --once
+: 1780864317:0;gz topic -l | grep tf
+: 1780864328:0;gz topic -l | grep odom
+: 1780864442:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780864449:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780864513:0;ros2 topic echo /TT_robot0/tf --once
+: 1780864592:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780864602:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780864626:0;ros2 topic echo /TT_robot0/tf --once
+: 1780864632:0;ros2 topic list | grep map
+: 1780864655:0;ros2 topic hz /TT_robot0/lidar_2d
+: 1780864745:0;ros2 topic hz /TT_robot0/map
+: 1780864771:0;ros2 node list | grep slam
+: 1780864793:0;ros2 node info /TT_robot0/slam_toolbox
+: 1780864947:0;tmux capture-pane -pS - | xclip -selection clipboard  
+: 1780864976:0;sudo apt update && sudo apt install xclip 
+: 1780864990:0;tmux capture-pane -pS - | xclip -selection clipboard  
+: 1780865074:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780865080:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780865112:0;ros2 node info /TT_robot0/slam_toolbox
+: 1780865128:0;tmux capture-pane -pS - | xclip -selection clipboard
+: 1780865143:0;ros2 lifecycle get /TT_robot0/slam_toolbox
+: 1780865166:0;ros2 param get /TT_robot0/slam_toolbox autostart
+: 1780865188:0;ros2 lifecycle set /TT_robot0/slam_toolbox configure
+: 1780865195:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1780865202:0;ros2 node info /TT_robot0/slam_toolbox
+: 1780865209:0;tmux capture-pane -pS - | xclip -selection clipboard
+: 1780865351:0;ros2 topic list | grep map
+: 1780865390:0;ros2 topic echo /map --once | grep frame_id
+: 1780865456:0;ros2 lifecycle get /TT_robot0/slam_toolbox
+: 1780865484:0;ros2 topic hz /map
+: 1780865558:0;ros2 topic echo /TT_robot0/tf --once | grep frame_id
+: 1780865585:0;ros2 topic echo /tf --once
+: 1780865592:0;tmux capture-pane -pS - | xclip -selection clipboard
+: 1780865945:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780865975:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780866004:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780866006:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780866071:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780866075:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780866241:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780866243:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780866259:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780866261:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780866299:0;ros2 pkg list | grep topic_tools
+: 1780866313:0;sudo apt install ros-$ROS_DISTRO-topic-tools
+: 1780866339:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1780866343:0;ros2 launch ipb_ros2_sim slam.launch.py 
+: 1780866401:0;for robot in TT_robot0 TT_robot1 TT_robot2; do ros2 lifecycle set /$robot/slam_toolbox configure && ros2 lifecycle set /$robot/slam_toolbox activate; done
+: 1780866416:0;ros2 topic echo /tf --once | grep frame_id
+: 1780866512:0;ros2 topic hz 
+: 1780866517:0;ros2 topic hz /map
+: 1780866541:0;ros2 topic hz /TT_robot0/lidar_2d
+: 1780866549:0;ros2 run tf2_ros tf2_echo map TT_robot0/odom
+: 1780866576:0;ros2 topic echo /map --once
+: 1780866649:0;ros2 topic pub /TT_robot0/cmd_vel geometry_msgs/msg/TwistStamped "{header: {frame_id: 'base_link'}, twist: {linear: {x: 0.5}, angular: {z: 0.3}}}" --once
+: 1780866683:0;ros2 topic echo /TT_robot0/slam_toolbox/scan_visualization --once
+: 1780866769:0;tmux
+: 1780866789:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1780866794:0;source /opt/ros/jazzy/setup.zsh
+: 1780866795:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1780866829:0;source /opt/ros/jazzy/setup.zsh
+: 1780866851:0;colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+: 1780867047:0;export RMW_IMPLEMENTATION=rmw_zenoh_cpp
+: 1780867052:0;source /opt/ros/jazzy/setup.zsh
+: 1780867056:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1780867106:0;pkill -f rmw_zenohd
+: 1780867110:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1780867182:0;ros2 launch ipb_ros2_sim all.launch.py sim_config:=indoor_multi max_robot_count:=2\
+
+: 1780867328:0;exit
+: 1780907423:0;tmux
+: 1780907448:0;source /opt/ros/jazzy/setup.zsh
+: 1780907453:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1781716346:0;tmux 
+: 1781716375:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1781716980:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1781717027:0;ros2 topic list | grep map
+: 1781717096:0;ros2 topic echo /TT_robot0/lidar_2d
+: 1781717104:0;ros2 topic list | grep lidar
+: 1781717149:0;colcon build --packages-select ipb_ros2_sim
+: 1781717157:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1781717177:0;ros2 topic list | grep map
+: 1781717183:0;ros2 topic echo /TT_robot0/map
+: 1781717216:0;ros2 node list | grep slam
+: 1781717246:0;ros2 node info /TT_robot0/slam_toolbox
+: 1781717296:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1781717309:0;clear
+: 1781717311:0;ros2 node info /TT_robot0/slam_toolbox
+: 1781717315:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1781717346:0;ros2 lifecycle get /TT_robot0/slam_toolbox
+: 1781717357:0;ros2 lifecycle set /TT_robot0/slam_toolbox configure
+: 1781717364:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1781717371:0;ros2 topic list | grep map
+: 1781718458:0;colcon build --packages-select ipb_ros2_sim && source install/setup.zsh
+: 1781718475:0;ls
+: 1781718479:0;source install/setup.zsh 
+: 1781718504:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1781718520:0;ros2 topic list | grep map
+: 1781718647:0;ros2 lifecycle set /TT_robot0/slam_toolbox configure
+: 1781718657:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1781723532:0;colcon build --packages-select ipb_ros2_sim
+: 1781723600:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1781723634:0;colcon build --packages-select ipb_ros2_sim
+: 1781723637:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1781723673:0;colcon build --packages-select ipb_ros2_sim
+: 1781723675:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1781723740:0;ros2 lifecycle set /TT_robot0/slam_toolbox configure
+: 1781723749:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1781723757:0;ros2 topic list | grep map
+: 1781723851:0;colcon build --packages-select ipb_ros2_sim
+: 1781723855:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1781723874:0;ros2 topic list | grep map
+: 1781734844:0;exit
+: 1782061677:0;tmux
+: 1782061716:0;colcon build --packages-select frontier_exploration
+: 1782061854:0;colcon build --packages-select frontier_explorer
+: 1782061862:0;source install/setup.zsh 
+: 1782061897:0;source /opt/ros/jazzy/setup.zsh
+: 1782061902:0;source install/setup.zsh 
+: 1782061942:0;colcon build --packages-select frontier_explorer --cmake-args -DCMAKE_BUILD_TYPE=Release
+: 1782061948:0;source install/setup.zsh 
+: 1782061953:0;source /opt/ros/jazzy/setup.zsh
+: 1782061956:0;source install/setup.zsh 
+: 1782061965:0;rm -rf build/ install/ log/
+: 1782061974:0;colcon build --packages-select frontier_explorer
+: 1782061986:0;source /opt/ros/jazzy/setup.zsh
+: 1782061989:0;source install/setup.zsh 
+: 1782222120:0;colcon build --packages-select frontier_explorer
+: 1782222125:0;source install/setup.zsh 
+: 1782222143:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1782222156:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782222191:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782222282:0;source /opt/ros/jazzy/setup.zsh
+: 1782222291:0;colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+: 1782222393:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782222497:0;ls
+: 1782222500:0;cd src
+: 1782222501:0;ls
+: 1782222508:0;cd ..
+: 1782222625:0;sudo apt install ros-jazzy-slam-toolbox
+: 1782222632:0;rm -rf src/slam_toolbox
+: 1782222647:0;colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+: 1782222719:0;source /opt/ros/jazzy/setup.zsh
+: 1782222723:0;source install/setup.zsh 
+: 1782222731:0;clear
+: 1782222732:0;source install/setup.zsh 
+: 1782222737:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782222768:0;rm -rf build/ install/ log/
+: 1782222774:0;colcon build --symlink-install --cmake-args -DCMAKE_BUILD_TYPE=Release
+: 1782222850:0;source /opt/ros/jazzy/setup.zsh
+: 1782222855:0;source install/setup.zsh 
+: 1782222863:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782222964:0;ros2 run frontier_explorer frontier_explorer --ros-args -p test_mode:=true
+: 1782232744:0;ros2 lifecycle set /TT_robot1/slam_toolbox configure
+: 1782232762:0;ros2 lifecycle set /TT_robot1/slam_toolbox activate
+: 1782232875:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782232899:0;ros2 lifecycle set /TT_robot1/slam_toolbox activate
+: 1782232905:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782232909:0;ros2 lifecycle set /TT_robot2/slam_toolbox activate
+: 1782233222:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782233245:0;ros2 pkg list
+: 1782233256:0;ros2 pkg list | grep frontier_explorer
+: 1782233261:0;colcon build --packages-select frontier_explorer
+: 1782233270:0;source install/setup.bash
+: 1782233275:0;source install/setup.zsh
+: 1782233281:0;ros2 pkg list | grep frontier_explorer
+: 1782233287:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782233355:0;colcon build --packages-select frontier_explorer
+: 1782233361:0;source install/setup.zsh
+: 1782233364:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782233397:0;pip show scikit-learn
+: 1782233411:0;pip install scikit-learn 
+: 1782233450:0;clear
+: 1782233451:0;pip install scikit-learn 
+: 1782233520:0;pip install scikit-learn scipy --break-system-packages
+: 1782233536:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782233621:0;colcon build --packages-select frontier_explorer
+: 1782233628:0;source install/setup.zsh
+: 1782233632:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782233686:0;ros2 topic list | grep map
+: 1782233869:0;ros2 topic list -t | grep map
+: 1782234034:0;clear
+: 1782234035:0;ros2 node info /TT_robot0/slam_toolbox
+: 1782234042:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782234073:0;ros2 topic info /map
+: 1782234199:0;colcon build --packages-select ipb_ros2_sim
+: 1782234208:0;source install/setup.zsh
+: 1782234221:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782234264:0;ros2 topic list | grep map
+: 1782234545:0;ros2 param list /TT_robot0/slam_toolbox
+: 1782234552:0;clear
+: 1782234554:0;ros2 param list /TT_robot0/slam_toolbox
+: 1782234558:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782234679:0;colcon build --packages-select ipb_ros2_sim
+: 1782234686:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782234713:0;ros2 topic list | grep map
+: 1782234828:0;ros2 lifecycle set /TT_robot0/slam_toolbox configure
+: 1782234838:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782234842:0;ros2 lifecycle set /TT_robot1/slam_toolbox activate
+: 1782234847:0;ros2 lifecycle set /TT_robot2/slam_toolbox activate
+: 1782234939:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782244839:0;sudo apt install ros-jazzy-nav2-bringup ros-jazzy-nav2-bt-navigator ros-jazzy-navigation2
+: 1782244871:0;cp /opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml ~/ros_ws/src/frontier_explorer/config/nav2_params.yaml
+: 1782247328:0;colcon build --packages-select ipb_ros2_sim
+: 1782247332:0;source install/setup.zsh
+: 1782247340:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782247366:0;ros2 lifecycle set /TT_robot2/slam_toolbox activate
+: 1782247375:0;ros2 lifecycle set /TT_robot1/slam_toolbox activate
+: 1782247381:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782247469:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_lin k
+: 1782247518:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link \\
+-p action_name:=/TT_robot0/navigate_to_pose
+: 1782247698:0;clear
+: 1782247701:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link \\
+-p action_name:=/TT_robot0/navigate_to_pose
+: 1782247712:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782247734:0;ros2 action list | grep navigate_to_pose
+: 1782247797:0;# Configure all Nav2 nodes for robot0\
+ros2 lifecycle set /TT_robot0/controller_server configure\
+ros2 lifecycle set /TT_robot0/planner_server configure\
+ros2 lifecycle set /TT_robot0/behavior_server configure\
+ros2 lifecycle set /TT_robot0/bt_navigator configure\
+\
+# Then activate\
+ros2 lifecycle set /TT_robot0/controller_server activate\
+ros2 lifecycle set /TT_robot0/planner_server activate\
+ros2 lifecycle set /TT_robot0/behavior_server activate\
+ros2 lifecycle set /TT_robot0/bt_navigator activate
+: 1782247891:0;colcon build --packages-select ipb_ros2_sim
+: 1782247896:0;source install/setup.zsh
+: 1782247913:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782247933:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782247938:0;ros2 lifecycle set /TT_robot1/slam_toolbox activate
+: 1782247943:0;ros2 lifecycle set /TT_robot2/slam_toolbox activate
+: 1782247977:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link \\
+-p action_name:=/TT_robot0/navigate_to_pose
+: 1782248000:0;ros2 action list | grep navigate_to_pose
+: 1782248063:0;ros2 lifecycle get /TT_robot0/controller_server
+: 1782248076:0;ros2 lifecycle get /TT_robot0/bt_navigator
+: 1782248154:0;ros2 node list | grep lifecycle
+: 1782248164:0;ros2 lifecycle get /TT_robot0/lifecycle_manager_navigation
+: 1782248234:0;ros2 topic echo /TT_robot0/lifecycle_manager_navigation/transition_event --once
+: 1782248375:0;clear
+: 1782248377:0;find /home/pratik/Desktop/sem2_exercises/ros2_masterproject/src/your_packages -type f | sort
+: 1782248408:0;find ./src/your_packages -type f | sort
+: 1782248912:0;colcon build --packages-select ipb_ros2_sim
+: 1782248917:0;colcon build --packages-select frontier_explorer
+: 1782248923:0;source install/setup.zsh
+: 1782248934:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782248972:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782248976:0;ros2 lifecycle set /TT_robot1/slam_toolbox activate
+: 1782248981:0;ros2 lifecycle set /TT_robot2/slam_toolbox activate
+: 1782249045:0;ros2 lifecycle get /TT_robot0/controller_server
+: 1782249055:0;ros2 lifecycle get /TT_robot0/bt_navigator 
+: 1782249065:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link \\
+-p action_name:=/TT_robot0/navigate_to_pose
+: 1782249089:0;ros2 action list | grep navigate_to_pose
+: 1782249118:0;ros2 lifecycle set /TT_robot0/controller_server configure
+: 1782249135:0;ros2 lifecycle set /TT_robot0/controller_server activate
+: 1782249141:0;ros2 lifecycle set /TT_robot0/controller_server configure
+: 1782249173:0;ros2 pkg list | grep nav2_regulated_pure_pursuit
+: 1782249180:0;ros2 pkg list | grep nav2_navfn_planner
+: 1782249191:0;ros2 node list 
+: 1782249198:0;tmux
+: 1782249211:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782249248:0;ros2 lifecycle get /TT_robot1/controller_server
+: 1782249257:0;ros2 lifecycle set /TT_robot1/controller_server configure
+: 1782249359:0;colcon build --packages-select frontier_explorer
+: 1782249366:0;source install/setup.zsh
+: 1782249375:0;ros2 lifecycle get /TT_robot1/controller_server
+: 1782249404:0;colcon build --packages-select frontier_explorer 
+: 1782249411:0;colcon build --packages-select ipb_ros2_sim
+: 1782249418:0;source install/setup.zsh
+: 1782249421:0;ros2 laucnch ipb_ros2_sim slam.launch.py
+: 1782249426:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782249476:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782249494:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link \\
+-p action_name:=/TT_robot0/navigate_to_pose
+: 1782249523:0;ros2 lifecycle get /TT_robot0/controller_server
+: 1782249548:0;ros2 run nav2_controller controller_server --ros-args \\
+  -r __ns:=/TT_robot0 \\
+  --params-file /home/dev/ros_ws/install/frontier_explorer/share/frontier_explorer/config/nav2_params.yaml \\
+  -p use_sim_time:=true
+: 1782249568:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782249600:0;ros2 lifecycle set /TT_robot0/controller_server configure
+: 1782249669:0;ros2 node list | grep controller
+: 1782249736:0;exit
+: 1782312727:0;tmux
+: 1782659109:0;ls
+: 1782659111:0;cd src
+: 1782659111:0;ls
+: 1782659115:0;cd .. 
+: 1782659116:0;tmux 
+: 1782659145:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1782659154:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782660630:0;ros2 lifecycle set /TT_robot0/controller_server configure
+: 1782660660:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782660694:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link \\
+-p action_name:=/TT_robot0/navigate_to_pose
+: 1782660761:0;ros2 launch nav2_bringup navigation_launch.py \\
+  use_sim_time:=true \\
+  namespace:=TT_robot0 \\
+  params_file:=/home/dev/ros_ws/install/frontier_explorer/share/frontier_explorer/config/nav2_params.yaml
+: 1782660809:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782660880:0;colcon build --packages-select frontier_explorer 
+: 1782660887:0;source install/setup.zsh
+: 1782660897:0;ros2 launch nav2_bringup navigation_launch.py \\
+  use_sim_time:=true \\
+  namespace:=TT_robot0 \\
+  params_file:=/home/dev/ros_ws/install/frontier_explorer/share/frontier_explorer/config/nav2_params.yaml
+: 1782660913:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link \\
+-p action_name:=/TT_robot0/navigate_to_pose
+: 1782660925:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782661000:0;find /opt/ros/jazzy -name "nav2_params.yaml" 2>/dev/null
+: 1782661039:0;cp /opt/ros/jazzy/share/nav2_bringup/params/nav2_params.yaml \\
+  /home/dev/ros_ws/src/your_packages/frontier_explorer/config/nav2_params.yaml
+: 1782661719:0;colcon build --packages-select frontier_explorer 
+: 1782661723:0;source install/setup.zsh
+: 1782661726:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782661910:0;colcon build --packages-select frontier_explorer 
+: 1782661915:0;source install/setup.zsh
+: 1782661918:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782662319:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=false \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link \\
+-p action_name:=/TT_robot0/navigate_to_pose
+: 1782662330:0;ros2 action list | grep navigate_to_pose
+: 1782662419:0;ros2 param get /frontier_explorer action_name
+: 1782662466:0;ros2 action info /TT_robot0/navigate_to_pose
+: 1782662500:0;ros2 lifecycle get /TT_robot0/bt_navigator
+: 1782662537:0;ros2 lifecycle get /TT_robot0/planner_server
+: 1782662542:0;ros2 lifecycle get /TT_robot0/controller_server
+: 1782662581:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782662611:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1782663383:2;colcon build --packages-select frontier_explorer 
+: 1782663386:0;source install/setup.zsh
+: 1782663394:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782663424:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782663495:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782663541:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782663557:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782663611:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782663666:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782663737:0;colcon build --packages-select frontier_explorer 
+: 1782663869:0;c
+: 1782663871:0;colcon build --packages-select frontier_explorer 
+: 1782663879:0;source install/setup.zsh
+: 1782663884:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782663947:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782664040:0;ros2 topic list | grep frontier
+: 1782664094:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782664361:0;colcon build --packages-select frontier_explorer 
+: 1782664368:0;source install/setup.zsh
+: 1782664373:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782664477:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1782664546:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782664834:0;colcon build --packages-select frontier_explorer 
+: 1782664840:0;source install/setup.zsh
+: 1782664847:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782664887:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782664910:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1782664961:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782665391:0;ros2 topic echo /TT_robot0/map --once | grep -E "width|height|origin|resolution"
+: 1782665470:0;clear
+: 1782665471:0;ros2 topic echo /TT_robot0/map --once --field info
+: 1782665567:0;colcon build --packages-select frontier_explorer 
+: 1782665572:0;source install/setup.zsh
+: 1782665577:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782665607:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782665826:0;ros2 topic echo /TT_robot0/map --once --field info
+: 1782665909:0;col
+: 1782665913:0;colcon build --packages-select frontier_explorer 
+: 1782665917:0;source install/setup.zsh
+: 1782665926:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782666157:0;colcon build --packages-select frontier_explorer 
+: 1782666163:0;source install/setup.zsh
+: 1782666166:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782672331:0;exit()\
+exit
+: 1782672332:0;exit
+: 1782672336:0;cd .. 
+: 1782672344:0;exit
+: 1782672354:0;increase FUNCNEST
+: 1782672357:0;yes
+: 1782672362:0;exit
+: 1782672363:0;yes
+: 1782679914:0;tmux
+: 1782679939:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1782679946:0;colcon build --packages-select frontier_explorer 
+: 1782679955:0;source install/setup.zsh
+: 1782679958:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782679997:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782680027:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782680278:0;colcon build --packages-select frontier_explorer 
+: 1782680283:0;source install/setup.zsh
+: 1782680329:0;ros2 topic echo /tf_static --once | grep frame
+: 1782680337:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782680479:0;colcon build --packages-select frontier_explorer 
+: 1782680484:0;source install/setup.zsh
+: 1782680500:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782680538:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782680736:0;colcon build --packages-select frontier_explorer 
+: 1782680742:0;source install/setup.zsh
+: 1782680745:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782680799:0;colcon build --packages-select frontier_explorer 
+: 1782680804:0;source install/setup.zsh
+: 1782680807:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782680839:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782681016:0;colcon build --packages-select frontier_explorer 
+: 1782681023:0;source install/setup.zsh
+: 1782681026:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782682880:0;colcon build --packages-select frontier_explorer 
+: 1782682889:0;source install/setup.zsh
+: 1782682907:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782682917:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782683125:0;colcon build --packages-select frontier_explorer 
+: 1782683129:0;source
+: 1782683134:0;source install/setup.zsh
+: 1782683136:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782683151:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782683553:0;ros2 topic info /map
+: 1782683574:0;ros2 topic info /TT_robot0/map
+: 1782683594:0;ros2 topic info /TT_robot1/map
+: 1782683629:0;ros2 node info /TT_robot0/slam_toolbox | grep Publish
+: 1782683665:0;ros2 node info /TT_robot0/slam_toolbox
+: 1782683669:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1782684227:0;colcon build --packages-select ipb_ros2_sim
+: 1782684234:0;colcon build --packages-select frontier_explorer 
+: 1782684240:0;source install/setup.zsh
+: 1782684245:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782684377:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782684431:0;colcon build --packages-select frontier_explorer 
+: 1782684440:0;source install/setup.zsh
+: 1782684447:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782684596:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot1/map \\
+  -p goal_frame:=TT_robot1/map \\
+  -p base_frame:=TT_robot1/base_link
+: 1782684748:0;exit
+: 1782893877:0;tmux
+: 1782893896:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1782893905:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782894015:0;ros2 lifecycle set /TT_robot0/slam_toolbox activate
+: 1782894051:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1782894115:0;exit
+: 1782915611:0;cd docker
+: 1782915614:0;cd ..
+: 1782915619:0;tmux
+: 1782915630:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1782915636:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1782915814:0;eix
+: 1782915815:0;texit
+: 1782915817:0;exit
+: 1786914946:0;tmux
+: 1786915329:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1786915343:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786915446:0;sudo apt install ros-jazzy-nav2-common
+: 1786915472:0;echo $ROS_DISTRO
+: 1786915481:0;dpkg -l | grep nav2-common
+: 1786915486:0;ros2 pkg list | grep nav2_common
+: 1786915497:0;source /opt/ros/jazzy/setup.zsh
+: 1786915502:0;ros2 pkg list | grep nav2_common
+: 1786915505:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786915540:0;colcon build --packages-select frontier_explorer 
+: 1786915545:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786915593:0;colcon build --packages-select frontier_explorer 
+: 1786915598:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786915617:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786915624:0;xclip
+: 1786915692:0;docker ps -a
+: 1786915730:0;pip install scikit-learn scipy
+: 1786915754:0;apt install python3-scikit-learn
+: 1786915766:0;sudo apt install python3-scikit-learn
+: 1786915809:0;sudo apt install xclip
+: 1786915849:0;sudo apt-get update --fix-missing
+: 1786915870:0;sudo apt-get install -f
+: 1786915877:0;sudo apt install xclip
+: 1786915887:0;clear
+: 1786915892:0;colcon build --packages-select frontier_explorer 
+: 1786915901:0;source /opt/ros/jazzy/setup.zsh
+: 1786915904:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786915927:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786916063:0;sudo apt update 
+: 1786916075:0;sudo apt install ros-jazzy-topic-tools
+: 1786916088:0;groups $USER
+: 1786916097:0;sudo usermod -aG video,render $USER
+: 1786916143:0;ls -la /dev/dri/
+: 1786916164:0;sudo groupadd -g 992 render
+: 1786916170:0;sudo usermod -aG render,video $USER
+: 1786916184:0;sudo reboot
+: 1786916213:0;exit
+: 1786916239:0;tmux
+: 1786916255:0;groups $USER
+: 1786916268:0;id $USER
+: 1786916276:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786916287:0;cat /etc/group | grep -E "render|video"
+: 1786916310:0;sudo usermod -aG render,video dev
+: 1786916315:0;cat /etc/group | grep -E "render|video"
+: 1786916332:0;exit
+: 1786916343:0;tmux
+: 1786916348:0;groups dev
+: 1786916369:0;source /opt/ros/jazzy/setup.zsh
+: 1786916384:0;source install/setup.zsh
+: 1786916388:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1786916393:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786916408:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786916421:0;sudo apt update 
+: 1786916428:0;sudo apt upgrade
+: 1786916925:0;sudo apt install ros-jazzy-slam-toolbox
+: 1786916973:0;source /opt/ros/jazzy/setup.zsh
+: 1786916978:0;source install/setup.zsh
+: 1786916982:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786917035:0;clear
+: 1786917036:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786917049:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786917173:0;ros2 pkg list | grep nav2
+: 1786917201:0;grep -R "nav2_controller" -n ~/ros_ws/src
+: 1786917229:0;sed -n '80,100p' ~/ros_ws/src/ipb_ros2_sim/launch/slam.launch.py
+: 1786917234:0;clear
+: 1786917236:0;sed -n '80,100p' ~/ros_ws/src/ipb_ros2_sim/launch/slam.launch.py
+: 1786917238:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786917257:0;dpkg -l | grep ros-jazzy-navigation2
+: 1786917540:0;dpkg -l | grep ros-jazzy-nav2
+: 1786917566:0;docker ps -a --no-trunc
+: 1786917622:0;sudo apt install ros-jazzy-navigation2 ros-jazzy-nav2-bringup
+: 1786917791:0;source /opt/ros/jazzy/setup.zsh
+: 1786917795:0;source install/setup.zsh
+: 1786917803:0;ros2 pkg list | grep nav2_controller
+: 1786917810:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1786917923:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1786917965:0;sudo apt install python3-pip
+: 1786917983:0;python3 -m pip install scikit-learn
+: 1786917991:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786918013:0;sudo apt install python3-sklearn
+: 1786918438:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1786918603:0;ros2 topic echo /frontier_goal --once
+: 1786918653:0;ros2 run tf2_ros tf2_echo TT_robot0/map TT_robot0/base_link
+: 1786918662:0;clear
+: 1786918664:0;ros2 run tf2_ros tf2_echo TT_robot0/map TT_robot0/base_link
+: 1786918673:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786918740:0;ros2 run tf2_tools view_frames
+: 1786918751:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786918762:0;ls -lh frames.pdf 
+: 1786918771:0;t
+: 1786918774:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786918823:0;clear
+: 1786918825:0;ros2 topic echo /tf --once | grep TT_robot0/base_link
+: 1786918841:0;ros2 run tf2_ros tf2_echo TT_robot0/odom TT_robot0/base_link
+: 1786918846:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786918977:0;clear
+: 1786918978:0;ros2 node list
+: 1786918986:0;ros2 topic info /TT_robot0/wheel_odom -v
+: 1786918992:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786919011:0;ros2 node list | grep TT_robot0
+: 1786919043:0;ros2 node list | grep TT_robot1
+: 1786919097:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot1/map \\
+  -p goal_frame:=TT_robot1/map \\
+  -p base_frame:=TT_robot1/base_link
+: 1786919182:0;ros2 run tf2_ros tf2_echo TT_robot1/map TT_robot1/base_link
+: 1786919188:0;clear
+: 1786919189:0;ros2 run tf2_ros tf2_echo TT_robot1/map TT_robot1/base_link
+: 1786919194:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1786919422:0;exit
+: 1787038869:0;tmux 
+: 1787038914:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787038941:0;ros2 $DISTRO
+: 1787038954:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787038981:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot1/map \\
+  -p goal_frame:=TT_robot1/map \\
+  -p base_frame:=TT_robot1/base_link
+: 1787039034:0;ros2 lifecycle set /TT_robot1/slam_toolbox activate
+: 1787039093:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot1/map \\
+  -p goal_frame:=TT_robot1/map \\
+  -p base_frame:=TT_robot1/base_link
+: 1787039136:0;ros2 topic info /frontier_goal
+: 1787039146:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot1/map \\
+  -p goal_frame:=TT_robot1/map \\
+  -p base_frame:=TT_robot1/base_link
+: 1787039154:0;ros2 topic info /frontier_goal
+: 1787039172:0;ros2 topic echo /tf --once | grep frontier_goal
+: 1787039200:0;ros2 topic echo /frontier_goal
+: 1787039207:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot1/map \\
+  -p goal_frame:=TT_robot1/map \\
+  -p base_frame:=TT_robot1/base_link
+: 1787039240:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787039474:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot1/map \\
+  -p goal_frame:=TT_robot1/map \\
+  -p base_frame:=TT_robot1/base_link
+: 1787039540:0;exit
+: 1787265243:0;tmux
+: 1787265268:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787266488:0;ros2 param list 
+: 1787266496:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787266512:0;ros2 param list 
+: 1787266666:0;colcon build --packages-select frontier_explorer 
+: 1787266674:0;source install/setup.zsh
+: 1787266717:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787266927:0;colcon build --packages-select frontier_explorer 
+: 1787266931:0;source install/setup.zsh
+: 1787266934:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787267082:0;ros2 lifecycle get /TT_robot0/slam_toolbox\
+ros2 lifecycle get /TT_robot1/slam_toolbox\
+ros2 lifecycle get /TT_robot2/slam_toolbox
+: 1787267182:0;colcon build --packages-select frontier_explorer 
+: 1787267189:0;source install/setup.zsh
+: 1787267194:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787267242:0;ros2 lifecycle get /TT_robot0/slam_toolbox\
+ros2 lifecycle get /TT_robot1/slam_toolbox\
+ros2 lifecycle get /TT_robot2/slam_toolbox
+: 1787271899:0;exit
+: 1787411253:0;clear
+: 1787411254:0;tmux
+: 1787411273:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787411299:0;colcon build --packages-select map_merge
+: 1787411308:0;source install/setup.zsh
+: 1787415514:0;exit
+: 1787425229:0;tmux 
+: 1787425239:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787425250:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787425301:0;ros2 run map_merge map_merge_node
+: 1787425320:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787425354:0;colcon build --packages-select map_merge
+: 1787425364:0;source install/setup.zsh
+: 1787425422:0;ros2 run map_merge map_merge_node
+: 1787426240:0;colcon build --packages-select map_merge
+: 1787426248:0;source install/setup.zsh
+: 1787426251:0;ros2 run map_merge map_merge_node
+: 1787426288:0;clear
+: 1787426291:0;ros2 run map_merge map_merge_node
+: 1787426297:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787426707:0;xit
+: 1787426708:0;exit
+: 1787426729:0;xit
+: 1787426730:0;exit
+: 1787428217:0;colcon build --packages-select map_merge
+: 1787428224:0;source install/setup.zsh
+: 1787428228:0;ros2 run map_merge map_merge_node
+: 1787428259:0;colcon build --packages-select map_merge
+: 1787428287:0;source install/setup.zsh
+: 1787428338:0;ros2 run map_merge map_merge_node
+: 1787429984:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1787430046:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot1/cmd_vel \\
+  -p stamped:=true
+: 1787430723:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787430825:0;ros2 run map_merge map_merge_node
+: 1787430886:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1787431021:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot1/cmd_vel \\
+  -p stamped:=true
+: 1787431117:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot2/cmd_vel \\
+  -p stamped:=true
+: 1787434438:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787434530:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot1/cmd_vel \\
+  -p stamped:=true
+: 1787434598:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1787434744:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787435010:0;rviz2
+: 1787435036:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot1/cmd_vel \\
+  -p stamped:=true
+: 1787435301:0;ros2 run tf2_ros static_transform_publisher --help
+: 1787435307:0;clear
+: 1787435309:0;ros2 run tf2_ros static_transform_publisher --help
+: 1787435311:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787435586:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787435693:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot2/cmd_vel \\
+  -p stamped:=true
+: 1787436000:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot0/cmd_vel \\
+  -p stamped:=true
+: 1787436121:0;rviz
+: 1787436126:0;ros2 run map_merge map_merge_node
+: 1787436130:0;rviz2
+: 1787436853:0;colcon build --packages-select frontier_explorer 
+: 1787436907:0;source install/setup.zsh
+: 1787436914:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787437014:0;ros2 run map_merge map_merge_node
+: 1787437020:0;rviz2
+: 1787437153:0;ros2 run teleop_twist_keyboard teleop_twist_keyboard \\
+  --ros-args -r /cmd_vel:=/TT_robot1/cmd_vel \\
+  -p stamped:=true
+: 1787437232:0;exit
+: 1787511693:0;tmux
+: 1787511711:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787511723:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787511761:0;ros2 topic echo /TT_robot0/map --once
+: 1787511769:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787513607:0;exit
+: 1787645383:0;tmux
+: 1787645405:0;clear
+: 1787652698:0;tmux
+: 1787652718:0;unset $TMUX
+: 1787652734:0;unset TMUX
+: 1787652736:0;tmux
+: 1787652784:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787652803:0;exit
+: 1787653056:0;tmux
+: 1787653061:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787653067:0;exit
+: 1787653399:0;tmux 
+: 1787653403:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787653416:0;exit
+: 1787653453:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787653459:0;ros2 launch ipb_ros2_sim slam.launch.py
+: 1787653525:0;ros2 run frontier_explorer frontier_explorer --ros-args \\
+  -p test_mode:=true \\
+  -p map_topic:=/TT_robot0/map \\
+  -p goal_frame:=TT_robot0/map \\
+  -p base_frame:=TT_robot0/base_link
+: 1787654015:0;eixt
+: 1787654016:0;exit
+: 1787671736:0;tmux
+: 1787671740:0;tmux capture-pane -S - -p | xclip -selection clipboard
+: 1787671744:0;clear
+: 1787671756:0;ros2 run rmw_zenoh_cpp rmw_zenohd
+: 1787697135:0;exit

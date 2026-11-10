@@ -125,6 +125,8 @@ class FrontierExplorer(Node):
 
     def _explore(self):
         if self._map is None or self._navigating:
+            print(self._map)
+            print(self._navigating)
             return
         
         self.get_logger().info(
@@ -140,6 +142,7 @@ class FrontierExplorer(Node):
             return
 
         goal = self._best_frontier(frontiers)
+        self.get_logger().info(f"Goal is: {goal}")
         if goal is None:
             if self._robot_position() is None:
                 self.get_logger().debug('TF not ready yet, retrying...')

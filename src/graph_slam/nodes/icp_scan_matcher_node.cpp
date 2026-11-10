@@ -55,7 +55,7 @@ public:
         // transient_local + depth 1 so late-joining subscribers (RViz) get the
         // latest map even though it is only published on new nodes.
         map_pub_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>(
-            "map", rclcpp::QoS(1).durability_volatile());
+            "TT_robot0/map", rclcpp::QoS(1).durability_volatile());
 
         // Parameters so the TF frames can be remapped per robot without recompiling.
         map_frame_ = this->declare_parameter<std::string>("map_frame", "map");
@@ -263,11 +263,12 @@ private:
         constexpr double kRadToDeg = 180.0 / 3.14159265358979323846;
         RCLCPP_INFO(this->get_logger(),
                     "ICP motion (deg): odom guess %.2f, correction %.2f, full %.2f; "
-                    "translation %.3f m; RMS %.4f m",
+                    "translation %.3f m; RMS %.4f m, icp correction: %.2f, icp_correction vector: [%.2f, %.2f]",
                     yawOf(initial_guess) * kRadToDeg,
                     yawOf(icp_correction) * kRadToDeg,
                     yawOf(previous_to_current) * kRadToDeg,
-                    previous_to_current.translation().norm(), result.error);
+                    previous_to_current.translation().norm(), result.error, icp_correction.translation().norm(),
+                    icp_correction.translation().x(), icp_correction.translation().y());
 
         Eigen::Matrix3d information_matrix_icp = Eigen::Matrix3d::Identity();
         const double trans_info = 1.0 / (result.error * result.error + 1e-6);
@@ -479,11 +480,13 @@ private:
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
 
     const int max_iters = 100;
-    const double error_threshold = 1e-4;
+    const double error_threshold = 0.1; // 1e-4
 
-    graph_slam::kernel::Cauchy robust_kernel_;
-    graph_slam::icp::Pt2Pt pt2mode;
-    // graph_slam::icp::Pt2Pt_LS pt2mode;
+    graph_slam::kernel::Huber robust_kernel_;
+    // graph_slam::kernel::Kernel robust_kernel_;
+    // graph_slam::kernel::Huber robust_kernel_;
+    // graph_slam::icp::Pt2Pt pt2mode;
+    graph_slam::icp::Pt2Pt_LS pt2mode;
     // graph_slam::icp::Pt2Pt pt2mode;
 
     graph_slam::icp::ICP icp_{pt2mode, max_iters, error_threshold};

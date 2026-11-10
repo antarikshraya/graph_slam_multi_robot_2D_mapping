@@ -393,18 +393,22 @@ void ICP_Mode::determine_correspondences() {
     _correspondences.clear();
     _correspondences.reserve(_num_curr_pts);
 
+    const double MAX_DIST_THRESH = 800.0; // [m]
+
     for (size_t query = 0; query < _num_curr_pts; query++)
     {
         const Eigen::Vector2d point = _current_scan[query];
         int idx = 0;
         double min_dist_sq = (point - _reference_scan[0]).squaredNorm();
 
+        double dist_sq = 0.0;
+
         // check through all points in the reference scan
         for (size_t match = 1; match < _reference_scan.size(); match++)
         {
             // squared norm is enough to indicate magnitude of distance without sqrt operation
             // small gainz are actually big gainz
-            const double dist_sq = (point - _reference_scan[match]).squaredNorm();
+            dist_sq = (point - _reference_scan[match]).squaredNorm();
 
             // update min dist if better found
             if (dist_sq < min_dist_sq) {
@@ -412,6 +416,9 @@ void ICP_Mode::determine_correspondences() {
                 idx = static_cast<int>(match);
             }
         }
-        _correspondences.emplace_back(idx);
+        if (dist_sq < MAX_DIST_THRESH) {
+            _correspondences.emplace_back(idx);
+        }
+        // _correspondences.emplace_back(idx);
     }
 };

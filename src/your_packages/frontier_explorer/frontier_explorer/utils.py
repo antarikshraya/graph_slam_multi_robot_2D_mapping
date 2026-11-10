@@ -66,7 +66,7 @@ def compute_information_gain(
         for val in region.flat:
             if val == -1:
                 p = 0.5        # unknown → maximum uncertainty
-            elif val == 0:
+            elif val <= 25:
                 p = 0.01       # free
             else:
                 p = val / 100.0  # occupied

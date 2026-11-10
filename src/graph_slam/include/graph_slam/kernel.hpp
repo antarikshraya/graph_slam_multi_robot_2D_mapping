@@ -1,5 +1,7 @@
 #pragma once
+
 #include "Eigen/Dense"
+#include <memory>
 
 namespace graph_slam::kernel
 {
@@ -15,31 +17,28 @@ namespace graph_slam::kernel
              * Updates kernel threshold for weighting
              * @param new_param value to be assigned to the kernel param; default: `100.0`
             **/
-            void set_param(const double new_param);
+            void set_param(double new_param);
 
             /**
              * Weights error based on tolerance to reject outliers
              * @param error expected - actual
              * @returns `e` * `w`, if `e` < `tol`, else `0`
             **/
-            virtual double weight(const double error);
+            virtual double weight(double error);
 
             /**
              * Virtual Destructor
             **/
             virtual ~Kernel() = default;
+
+            virtual std::unique_ptr<Kernel> clone() const;
         };
 
-    /**
-     * Weights error based on the Huber function.
-    **/
-    class Huber : public Kernel {
-        /**
-         * Weights error based on the Huber function.
-         * @param error expected - actual
-         * @returns `e^2 / 2` if `e` < `tol`, else `d * (|e| - d/2)`
-        **/
-        double weight(const double error) override;
+    class Huber : public Kernel
+    {
+    public:
+        double weight(double error) override;
+        std::unique_ptr<Kernel> clone() const override;
     };
 
     /**
@@ -52,6 +51,7 @@ namespace graph_slam::kernel
          * @returns `d^2 * (sqrt(1 + (e/d)^2) - 1)`
         **/
         double weight(const double error) override;
+        std::unique_ptr<Kernel> clone() const override;
     };
 
     /**
@@ -64,6 +64,7 @@ namespace graph_slam::kernel
          * @returns `((e ^ 2) / 2) / (1 + e ^ 2)`
         **/
         double weight(const double error) override;
+        std::unique_ptr<Kernel> clone() const override;
     };
 
     /**
@@ -76,6 +77,7 @@ namespace graph_slam::kernel
          * @returns `c^2 / 2 * [1 - e^(-(x/c)^2)]`
         **/
         double weight(const double error) override;
+        std::unique_ptr<Kernel> clone() const override;
     };
 
     /**
@@ -88,5 +90,6 @@ namespace graph_slam::kernel
          * @returns `c^2 / 2 * log(1+(x/c)^2)`
         **/
         double weight(const double error) override;
+        std::unique_ptr<Kernel> clone() const override;
     };
 }

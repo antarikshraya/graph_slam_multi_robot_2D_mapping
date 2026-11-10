@@ -47,13 +47,10 @@ namespace graph_slam
         void addEdge(uint32_t from, uint32_t to, const Eigen::Isometry2d &relative_transform,
                      const Eigen::Matrix3d &information, PoseEdge::Type type = PoseEdge::Type::Odometry);
 
-        PoseNode &node(uint32_t i);
         const PoseNode &node(uint32_t i) const;
 
-        std::vector<PoseNode> &nodes();
         const std::vector<PoseNode> &nodes() const;
 
-        std::vector<PoseEdge> &edges();
         const std::vector<PoseEdge> &edges() const;
 
         uint32_t numNodes() const;

@@ -14,13 +14,10 @@ void PoseGraph::addEdge(uint32_t from, uint32_t to, const Eigen::Isometry2d &rel
     edges_.push_back({from, to, relative_transform, information, type});
 }
 
-PoseNode &PoseGraph::node(uint32_t i) { return nodes_[i]; }
 const PoseNode &PoseGraph::node(uint32_t i) const { return nodes_[i]; }
 
-std::vector<PoseNode> &PoseGraph::nodes() { return nodes_; }
 const std::vector<PoseNode> &PoseGraph::nodes() const { return nodes_; }
 
-std::vector<PoseEdge> &PoseGraph::edges() { return edges_; }
 const std::vector<PoseEdge> &PoseGraph::edges() const { return edges_; }
 
 uint32_t PoseGraph::numNodes() const { return static_cast<uint32_t>(nodes_.size()); }

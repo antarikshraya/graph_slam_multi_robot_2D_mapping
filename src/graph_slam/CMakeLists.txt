@@ -63,9 +63,9 @@ target_include_directories(graph_slam PUBLIC
 target_link_libraries(graph_slam PUBLIC Eigen3::Eigen yaml-cpp::yaml-cpp ${nav_msgs_TARGETS} ${rclcpp_TARGETS})
 
 # nodes
-add_executable(icp_scan_matcher_node nodes/icp_scan_matcher_node.cpp)
-ament_target_dependencies(icp_scan_matcher_node rclcpp sensor_msgs ros_gz_bridge)
-target_link_libraries(icp_scan_matcher_node icp motion_model graph_slam utils ${tf2_ros_TARGETS}
+add_executable(central_server_node nodes/central_server_node.cpp)
+ament_target_dependencies(central_server_node rclcpp sensor_msgs ros_gz_bridge)
+target_link_libraries(central_server_node icp motion_model graph_slam utils ${tf2_ros_TARGETS}
     ${tf2_eigen_TARGETS}
     ${nav_msgs_TARGETS}
     ${geometry_msgs_TARGETS})
@@ -98,7 +98,7 @@ target_link_libraries(e3 PRIVATE icp utils)
 # Install targets
 install(TARGETS
     icp
-    icp_scan_matcher_node
+    central_server_node
     ARCHIVE DESTINATION lib
     LIBRARY DESTINATION lib
     RUNTIME DESTINATION lib/${PROJECT_NAME}

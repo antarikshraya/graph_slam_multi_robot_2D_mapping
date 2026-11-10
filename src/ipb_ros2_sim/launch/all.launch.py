@@ -196,12 +196,12 @@ def launch_setup_robots(context, pkg_share, ros_gz_sim_share, *args, **kwargs):
         # )
         # save_yaml(rviz_path, rviz_config)
 
-        map_topic = f"/{ns}/map" if ns else "/map"
-        for display in rviz_config["Visualization Manager"]["Displays"]:
-            if display.get("Class") == "rviz_default_plugins/Map":
-                display["Topic"]["Value"] = map_topic
+        # map_topic = f"/{ns}/map" if ns else "/map"
+        # for display in rviz_config["Visualization Manager"]["Displays"]:
+        #     if display.get("Class") == "rviz_default_plugins/Map":
+        #         display["Topic"]["Value"] = map_topic
 
-        save_yaml(rviz_path, rviz_config)
+        # save_yaml(rviz_path, rviz_config)
 
         # Bridge config
         bridge_entries.append(bridge_robot_template.replace("robot/", ns_slash))

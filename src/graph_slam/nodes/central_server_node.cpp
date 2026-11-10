@@ -29,17 +29,17 @@
 #include "graph_slam/map.hpp"
 
 #include "graph_slam/utils.hpp"
-class IcpScanMatcherNode : public rclcpp::Node
+class CentralServerNode : public rclcpp::Node
 {
 public:
-    IcpScanMatcherNode()
-        : Node("icp_scan_matcher"), initialized_(false)
+    CentralServerNode()
+        : Node("central_server"), initialized_(false)
     {
         const std::string scan_topic = this->declare_parameter<std::string>("scan_topic", "/TT_robot0/lidar_2d");
         // SensorDataQoS() = best-effort, depth 5
         scan_sub_ = this->create_subscription<sensor_msgs::msg::LaserScan>(
             scan_topic, rclcpp::SensorDataQoS(),
-            std::bind(&IcpScanMatcherNode::scanCallback, this, std::placeholders::_1));
+            std::bind(&CentralServerNode::scanCallback, this, std::placeholders::_1));
 
         RCLCPP_INFO(this->get_logger(), "Subscribed to '%s'", scan_topic.c_str());
 
@@ -47,7 +47,7 @@ public:
         // SensorDataQoS() = best-effort, depth 5
         wheel_odom_sub_ = this->create_subscription<nav_msgs::msg::Odometry>(
             wheel_odom_topic, rclcpp::SensorDataQoS(),
-            std::bind(&IcpScanMatcherNode::odomCallback, this, std::placeholders::_1));
+            std::bind(&CentralServerNode::odomCallback, this, std::placeholders::_1));
 
         RCLCPP_INFO(this->get_logger(), "Subscribed to '%s'", wheel_odom_topic.c_str());
 
@@ -55,7 +55,7 @@ public:
         // transient_local + depth 1 so late-joining subscribers (RViz) get the
         // latest map even though it is only published on new nodes.
         map_pub_ = this->create_publisher<nav_msgs::msg::OccupancyGrid>(
-            "TT_robot0/map", rclcpp::QoS(1).durability_volatile());
+            "map", rclcpp::QoS(1).durability_volatile());
 
         // Parameters so the TF frames can be remapped per robot without recompiling.
         map_frame_ = this->declare_parameter<std::string>("map_frame", "map");
@@ -75,8 +75,9 @@ public:
         mm_ = mm;
 
         // Used for robust kernel in ICP
-        robust_kernel_.set_param(10);
+        robust_kernel_.set_param(0.2);
         pt2mode.set_kernel(robust_kernel_);
+        pt2mode.set_correspondence_limits(1.0, 20, 0.1);
     }
 
 private:
@@ -96,8 +97,8 @@ private:
     const graph_slam::motion_model::MotionModel::Params getParams()
     {
         graph_slam::motion_model::MotionModel::Params params;
-        params.trans_threshold = 0.5;
-        params.rot_threshold = 0.5;
+        params.trans_threshold = 0.5;   // m
+        params.rot_threshold = 0.5;     // rad
 
         params.alpha1 = 0.05;
         params.alpha2 = 0.01;
@@ -237,8 +238,10 @@ private:
             map_to_odom_ = getInitialPosition() * odom_pose_at_scan.inverse();
             have_map_to_odom_ = true;
             publishMapToOdom(rclcpp::Time(scan.stamp_ns));
-            RCLCPP_INFO(this->get_logger(), "ICP initialized with %zu points at scan timestamp.",
-                        scan.points.size());
+            // RCLCPP_INFO(this->get_logger(), "ICP initialized with %zu points at scan timestamp.",
+            //             scan.points.size());
+            // RCLCPP_INFO(this->get_logger(), "ICP initialized with %zu points at scan timestamp.",
+            //             pg_.node(pg_.latestNodeIndex()).pose.x(), pg_.node(pg_.latestNodeIndex()).pose.y());
             return;
         }
 
@@ -255,20 +258,21 @@ private:
         icp_correction.linear() = result.R;
         icp_correction.translation() = result.t;
         const Eigen::Isometry2d previous_to_current = icp_correction * initial_guess;
+        // const Eigen::Isometry2d previous_to_current = initial_guess;
 
         const auto yawOf = [](const Eigen::Isometry2d &transform)
         {
             return std::atan2(transform.linear()(1, 0), transform.linear()(0, 0));
         };
-        constexpr double kRadToDeg = 180.0 / 3.14159265358979323846;
+        constexpr double kRadToDeg = 180.0 / M_PI;
         RCLCPP_INFO(this->get_logger(),
                     "ICP motion (deg): odom guess %.2f, correction %.2f, full %.2f; "
-                    "translation %.3f m; RMS %.4f m, icp correction: %.2f, icp_correction vector: [%.2f, %.2f]",
+                    "translation %.3f m; RMS %.4f m; inliers %zu (%.1f%%)",
                     yawOf(initial_guess) * kRadToDeg,
                     yawOf(icp_correction) * kRadToDeg,
                     yawOf(previous_to_current) * kRadToDeg,
-                    previous_to_current.translation().norm(), result.error, icp_correction.translation().norm(),
-                    icp_correction.translation().x(), icp_correction.translation().y());
+                    previous_to_current.translation().norm(), result.error,
+                    result.correspondence_count, result.correspondence_ratio * 100.0);
 
         Eigen::Matrix3d information_matrix_icp = Eigen::Matrix3d::Identity();
         const double trans_info = 1.0 / (result.error * result.error + 1e-6);
@@ -480,12 +484,10 @@ private:
     rclcpp::Subscription<sensor_msgs::msg::LaserScan>::SharedPtr scan_sub_;
 
     const int max_iters = 100;
-    const double error_threshold = 0.1; // 1e-4
+    const double error_threshold = 1e-4;
 
-    graph_slam::kernel::Huber robust_kernel_;
-    // graph_slam::kernel::Kernel robust_kernel_;
-    // graph_slam::kernel::Huber robust_kernel_;
-    // graph_slam::icp::Pt2Pt pt2mode;
+    graph_slam::kernel::Cauchy robust_kernel_;
+    // graph_slam::icp::Pt2Plane pt2mode;
     graph_slam::icp::Pt2Pt_LS pt2mode;
     // graph_slam::icp::Pt2Pt pt2mode;
 
@@ -530,7 +532,7 @@ private:
 int main(int argc, char **argv)
 {
     rclcpp::init(argc, argv);
-    rclcpp::spin(std::make_shared<IcpScanMatcherNode>());
+    rclcpp::spin(std::make_shared<CentralServerNode>());
     rclcpp::shutdown();
     return 0;
 }

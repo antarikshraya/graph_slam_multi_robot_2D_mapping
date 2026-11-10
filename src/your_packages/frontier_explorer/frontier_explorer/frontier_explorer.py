@@ -125,6 +125,11 @@ class FrontierExplorer(Node):
 
     def _explore(self):
         if self._map is None or self._navigating:
+            if self._map is None:
+                self.get_logger().debug('Waiting for map...')
+
+            else:
+                self.get_logger().debug('Currently navigating to a frontier. Waiting...')
             return
         
         self.get_logger().info(
@@ -134,12 +139,16 @@ class FrontierExplorer(Node):
         )
 
         frontiers = self._find_frontiers()
+        self.get_logger().info(f'Found {len(frontiers)} frontiers.')  # more than enough frontiers are found so that is not an issue
         if not frontiers:
             self.get_logger().info('No frontiers — exploration complete.')
             self._save_map_once()
             return
 
         goal = self._best_frontier(frontiers)
+        # TODO: need to check why the goal is None 
+        # even when goal is none, the logs inside the goal is none are not getting printed
+        self.get_logger().info(f'Best frontier goal: {goal}')  
         if goal is None:
             if self._robot_position() is None:
                 self.get_logger().debug('TF not ready yet, retrying...')
@@ -222,21 +231,30 @@ class FrontierExplorer(Node):
 
     def _best_frontier(self, frontiers):
         pos = self._robot_position()
+        self.get_logger().info(f'Robot position: {pos}')
         if pos is None:
+            self.get_logger().debug('Robot position not available yet. Waiting for TF...')
+            # robot position is not the problem 
             return None
-        
+
+        # this also is not getting logged
+        self.get_logger().info(f'Robot position: {pos}')
         rx, ry = pos
         best, best_score = None, float('-inf')
         
         # Get sensor range in cells (e.g., 2m at 0.05m/cell = 40 cells)
         sensor_range_cells = int(self._sensor_range / self._map.info.resolution)
+        self.get_logger().info(f'number of frontier cells is {len(frontiers)}')
+        num_cells = 0  # basically wanna check if all frontier cells are coming under visited or not
         
         for fx, fy in frontiers:
             if self._already_visited(fx, fy):
+                # num_cells += 1
                 continue
             
             motion_cost = compute_motion_cost((rx, ry), (fx, fy))
             if motion_cost < self._min_goal_dist:
+                num_cells += 1
                 continue
             
             # Convert world coords back to map coords to compute info gain
@@ -254,10 +272,21 @@ class FrontierExplorer(Node):
                 sensor_range_cells
             )
             info_gain = info_gains[tuple(frontier_cell)]
+            self.get_logger().info(
+                f'Frontier at ({fx:.2f}, {fy:.2f}) has info_gain={info_gain:.2f} '
+                f'and motion_cost={motion_cost:.2f}'
+            )
             
             utility = compute_utility(info_gain, motion_cost, lambda_=0.4)
             if utility > best_score:
                 best_score, best = utility, (fx, fy)
+                self.get_logger().info(f'New best frontier found: {best} with utility {utility:.2f}')
+
+
+        if num_cells == len(frontiers):
+            self.get_logger().info('All frontiers already visited or too close. Exploration complete!')
+            self._finish_exploration()
+            return None
         
         return best
     
@@ -269,6 +298,7 @@ class FrontierExplorer(Node):
     def _robot_position(self):
         """Return (x, y) of base_link in the map frame via TF lookup."""
         try:
+            self.get_logger().debug(f'Looking up TF {self._goal_frame} -> {self._base_frame}')
             tf = self._tf_buffer.lookup_transform(
                 self._goal_frame, self._base_frame, rclpy.time.Time())
             return (

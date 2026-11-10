@@ -66,7 +66,7 @@ def compute_information_gain(
         for val in region.flat:
             if val == -1:
                 p = 0.5        # unknown → maximum uncertainty
-            elif val == 0:
+            elif val <= 25:
                 p = 0.01       # free
             else:
                 p = val / 100.0  # occupied
@@ -103,7 +103,7 @@ def find_frontiers(map: np.ndarray) -> np.ndarray:
         np.ndarray: _description_
     """
 
-    free_mask = (map == 0)
+    free_mask = (map >= 0) & (map <= 25)   
     unknown_mask = (map == -1)
 
     # using 4-neighbor connectivity
@@ -114,7 +114,7 @@ def find_frontiers(map: np.ndarray) -> np.ndarray:
     ], dtype=bool)
 
     unknown_dilated = binary_dilation(unknown_mask, structure=kernel)
-    occupied_mask = (map > 0)
+    occupied_mask = (map > 75) & (map <= 100)
     occupied_dilated = binary_dilation(occupied_mask, structure=kernel)
     frontier_mask = free_mask & unknown_dilated & ~occupied_dilated
 

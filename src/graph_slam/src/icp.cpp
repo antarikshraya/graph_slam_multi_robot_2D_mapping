@@ -3,30 +3,44 @@
 #include <iterator>
 #include <numeric>
 #include <string>
+#include <cmath>
+#include <stdexcept>
 
 #include "graph_slam/icp.hpp"
 
 using namespace graph_slam::icp;
 
 ICP::ICP(ICP_Mode& mode, const int max_iters, const double error_threshold):
-    _icp_mode{mode}, _max_iterations{max_iters}, _error_threshold{error_threshold} {};
+    _max_iterations{max_iters}, _error_threshold{error_threshold}, _icp_mode{mode} {};
 
 ICPResult Pt2Pt::estimate_transform() {
     Eigen::Vector2d matched_ref_centroid = Eigen::Vector2d::Zero();
     Eigen::Vector2d curr_centroid = Eigen::Vector2d::Zero();
-
+    size_t correspondence_count = 0;
 
     for (size_t i = 0; i < _num_curr_pts; ++i) {
+        if (_correspondences[i] < 0) {
+            continue;
+        }
         // Compute centroids of matched reference and current scans
         matched_ref_centroid += _reference_scan[_correspondences[i]];
         curr_centroid += _current_scan[i];
+        ++correspondence_count;
     }
-    matched_ref_centroid /= static_cast<double>(_num_curr_pts);
-    curr_centroid /= static_cast<double>(_num_curr_pts);
+    // if (correspondence_count == 0) {
+    //     ICPResult failed;
+    //     failed.error = std::numeric_limits<double>::infinity();
+    //     return failed;
+    // }
+    matched_ref_centroid /= static_cast<double>(correspondence_count);
+    curr_centroid /= static_cast<double>(correspondence_count);
 
     // Covariance
     Eigen::Matrix2d H = Eigen::Matrix2d::Zero();
     for (size_t i = 0; i < _num_curr_pts; ++i) {
+        if (_correspondences[i] < 0) {
+            continue;
+        }
         const Eigen::Vector2d x = _current_scan[i] - curr_centroid;
         const Eigen::Vector2d y = _reference_scan[_correspondences[i]] - matched_ref_centroid;
 
@@ -57,10 +71,13 @@ ICPResult Pt2Pt::estimate_transform() {
     double error = 0.0;
 
     for (size_t i = 0; i < _num_curr_pts; ++i) {
+        if (_correspondences[i] < 0) {
+            continue;
+        }
         Eigen::Vector2d transformed = R * _current_scan[i] + t;
         error += (transformed - _reference_scan[_correspondences[i]]).squaredNorm();
     }
-    error = std::sqrt(error / _num_curr_pts);
+    error = std::sqrt(error / static_cast<double>(correspondence_count));
 
     const ICPResult incremental{R, t, error, _result.iterations + 1};
     return incremental;
@@ -94,8 +111,14 @@ void ICP_Mode::update_result(const ICPResult& result) {
     _result.t = result.R * _result.t + result.t;
     // Update error
     _result.error = result.error;
+    _result.correspondence_count = result.correspondence_count;
+    _result.correspondence_ratio = result.correspondence_ratio;
     // increment iterations
     _result.iterations++;
+}
+
+void ICP_Mode::set_result(const ICPResult& result) {
+    _result = result;
 }
 
 void ICP_Mode::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan, const Eigen::Isometry2d& initial_guess) {
@@ -121,6 +144,7 @@ void ICP_Mode::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan, c
     _last_raw_scan = scan;
     // update scan size
     _num_curr_pts = _current_scan.size();
+    _correspondence_count = 0;
 
     // Reset the accumulated result so each registration starts from identity.
     _result = ICPResult{};
@@ -133,6 +157,8 @@ void Pt2Plane::prepare_for_next_scan(const std::vector<Eigen::Vector2d>& scan, c
     _normals_computed = false;
     // reset params
     _params = Eigen::Vector3d::Zero();
+    _R = Eigen::Matrix2d::Identity();
+    _t = Eigen::Vector2d::Zero();
 }
 
 ICPResult ICP_Mode::result() const {
@@ -153,10 +179,19 @@ ICPResult ICP::register_scan(const std::vector<Eigen::Vector2d>& scan, const Eig
     {
         // determine correspondences
         _icp_mode.determine_correspondences();
+        if (!_icp_mode.has_enough_correspondences()) {
+            ICPResult failed;
+            failed.error = std::numeric_limits<double>::infinity();
+            failed.correspondence_count = _icp_mode.correspondence_count();
+            failed.correspondence_ratio = _icp_mode.correspondence_ratio();
+            _icp_mode.set_result(failed);
+            return failed;
+        }
 
         // compute transformation params
         ICPResult iterative_result = _icp_mode.estimate_transform();
-
+        iterative_result.correspondence_count = _icp_mode.correspondence_count();
+        iterative_result.correspondence_ratio = _icp_mode.correspondence_ratio();
         _icp_mode.update_result(iterative_result);
 
         // transform scan
@@ -210,8 +245,12 @@ bool ICP::check_error_threshold(const ICPResult& iterative) const {
 }
 
 void Pt2Plane::compute_normals() {
-    // reserve space in normals
-    _normals.reserve(_reference_scan.size());
+    _normals.clear();
+    if (_reference_scan.size() < 2) {
+        _normals_computed = true;
+        return;
+    }
+    _normals.resize(_reference_scan.size());
 
     double dy = 0;  // y derivative
     double dx = 0;  // x derivative
@@ -241,8 +280,6 @@ void Pt2Plane::compute_normals() {
     {
         const Eigen::Vector2d prev = _reference_scan[i - 1];
         const Eigen::Vector2d next = _reference_scan[i + 1];
-        const Eigen::Vector2d curr = _reference_scan[i];
-
         dy = prev.y() - next.y();
         dx = prev.x() - next.x();
 
@@ -272,6 +309,9 @@ ICPResult Pt2Plane::estimate_transform() {
 
     for (size_t i = 0; i < _num_curr_pts; i++)
     {
+        if (_correspondences[i] < 0) {
+            continue;
+        }
         const Eigen::Vector2d point = _current_scan[i];
         const Eigen::Vector2d query = _reference_scan[_correspondences[i]];
         // normal at correspondence
@@ -285,7 +325,10 @@ ICPResult Pt2Plane::estimate_transform() {
         const Eigen::MatrixXd Jt = J.transpose();
 
         // weighting factor
-        const double w = _kernel.weight(e);
+        const double w = _kernel->weight(e);
+        if (w <= 0.0 || !std::isfinite(w)) {
+            continue;
+        }
 
         // update hessian
         H += w * Jt * J;
@@ -309,7 +352,7 @@ ICPResult Pt2Plane::estimate_transform() {
     _t = {_params(0), _params(1)};
 
     // rms error
-    chi = std::sqrt(chi / _num_curr_pts);
+    chi = std::sqrt(chi / static_cast<double>(_correspondence_count));
     
     const ICPResult incremental{_R, _t, chi, _result.iterations + 1};
     return incremental;
@@ -338,7 +381,32 @@ Eigen::MatrixXd ICP_Mode::Jacobian(const Eigen::Vector2d& point) {
 }
 
 void ICP_Mode::set_kernel(graph_slam::kernel::Kernel& kernel) {
-    _kernel = kernel;
+    _kernel = kernel.clone();
+}
+
+void ICP_Mode::set_correspondence_limits(
+    const double max_distance, const size_t min_count, const double min_ratio) {
+    if (!std::isfinite(max_distance) || max_distance <= 0.0 ||
+        min_count == 0 || !std::isfinite(min_ratio) ||
+        min_ratio < 0.0 || min_ratio > 1.0) {
+        throw std::invalid_argument("Invalid ICP correspondence limits");
+    }
+    _max_correspondence_distance = max_distance;
+    _min_correspondences = min_count;
+    _min_correspondence_ratio = min_ratio;
+}
+
+size_t ICP_Mode::correspondence_count() const {
+    return _correspondence_count;
+}
+
+double ICP_Mode::correspondence_ratio() const {
+    return _num_curr_pts == 0 ? 0.0 : static_cast<double>(_correspondence_count) /static_cast<double>(_num_curr_pts);
+}
+
+// Check if there are enough correspondences
+bool ICP_Mode::has_enough_correspondences() const {
+    return _correspondence_count >= _min_correspondences && correspondence_ratio() >= _min_correspondence_ratio;
 }
 
 ICPResult Pt2Pt_LS::estimate_transform() {
@@ -351,6 +419,9 @@ ICPResult Pt2Pt_LS::estimate_transform() {
 
     for (size_t i = 0; i < _num_curr_pts; i++)
     {
+        if (_correspondences[i] < 0) {
+            continue;
+        }
         const Eigen::Vector2d point = _current_scan[i];
         const Eigen::Vector2d query = _reference_scan[_correspondences[i]];
 
@@ -361,7 +432,10 @@ ICPResult Pt2Pt_LS::estimate_transform() {
         const Eigen::MatrixXd Jt = J.transpose();
 
         // weighting factor
-        const double w = _kernel.weight(e.norm());
+        const double w = _kernel->weight(e.norm());
+        if (w <= 0.0 || !std::isfinite(w)) {
+            continue;
+        }
 
         // update hessian
         H += w * Jt * J;
@@ -370,6 +444,11 @@ ICPResult Pt2Pt_LS::estimate_transform() {
     }
 
     // H * dx = -g -> dx = H^-1 * -g
+    if (H.norm() == 0.0) {
+        ICPResult failed;
+        failed.error = std::numeric_limits<double>::infinity();
+        return failed;
+    }
     const Eigen::Vector3d dx = H.bdcSvd(Eigen::ComputeFullU | Eigen::ComputeFullV).solve(-g);
     Eigen::Vector3d normalized_dx = dx;
     normalized_dx(2) = atan2(sin(normalized_dx(2)), cos(normalized_dx(2)));
@@ -378,47 +457,48 @@ ICPResult Pt2Pt_LS::estimate_transform() {
 
     for (size_t i = 0; i < _num_curr_pts; ++i)
     {
+        if (_correspondences[i] < 0) {
+            continue;
+        }
         const Eigen::Vector2d corrected = delta_R * _current_scan[i] + delta_t;
         const Eigen::Vector2d residual = corrected - _reference_scan[_correspondences[i]];
         chi += residual.squaredNorm();
     }
 
-    const double rms_error = std::sqrt(chi / _num_curr_pts);
+    const double rms_error = std::sqrt(chi / static_cast<double>(_correspondence_count));
     const ICPResult incremental{delta_R, delta_t, rms_error, _result.iterations + 1};
     return incremental;
 }
 
 void ICP_Mode::determine_correspondences() {
-    // clear and reserve a vector the size of current scan    
-    _correspondences.clear();
-    _correspondences.reserve(_num_curr_pts);
-
-    const double MAX_DIST_THRESH = 800.0; // [m]
+    _correspondences.assign(_num_curr_pts, -1);
+    _correspondence_count = 0;
+    if (_reference_scan.empty()) {
+        return;
+    }
 
     for (size_t query = 0; query < _num_curr_pts; query++)
     {
         const Eigen::Vector2d point = _current_scan[query];
-        int idx = 0;
-        double min_dist_sq = (point - _reference_scan[0]).squaredNorm();
-
-        double dist_sq = 0.0;
+        int idx = -1;
+        double min_dist_sq = _max_correspondence_distance * _max_correspondence_distance;
 
         // check through all points in the reference scan
-        for (size_t match = 1; match < _reference_scan.size(); match++)
+        for (size_t match = 0; match < _reference_scan.size(); match++)
         {
             // squared norm is enough to indicate magnitude of distance without sqrt operation
             // small gainz are actually big gainz
-            dist_sq = (point - _reference_scan[match]).squaredNorm();
+            const double dist_sq = (point - _reference_scan[match]).squaredNorm();
 
             // update min dist if better found
-            if (dist_sq < min_dist_sq) {
+            if (_reference_scan[match].allFinite() && dist_sq < min_dist_sq) {
                 min_dist_sq = dist_sq;
                 idx = static_cast<int>(match);
             }
         }
-        if (dist_sq < MAX_DIST_THRESH) {
-            _correspondences.emplace_back(idx);
+        if (idx >= 0) {
+            _correspondences[query] = idx;
+            ++_correspondence_count;
         }
-        // _correspondences.emplace_back(idx);
     }
 };
